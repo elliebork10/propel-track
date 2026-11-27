@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Track Lineup & Points Optimizer</title>
+    <title>Track & Field Meet Lineup Optimizer</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap');
@@ -18,10 +18,12 @@
             --text-muted: #475569;
             --green: #16a34a;
             --green-bg: #dcfce7;
-            --orange: #ea580c;
-            --orange-bg: #ffedd5;
+            --pink: #db2777;
+            --pink-bg: #fce7f3;
             --blue: #0284c7;
             --blue-bg: #e0f2fe;
+            --orange: #ea580c;
+            --orange-bg: #ffedd5;
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -33,7 +35,7 @@
             line-height: 1.5;
         }
 
-        .container { max-width: 1200px; margin: 0 auto; }
+        .container { max-width: 1300px; margin: 0 auto; }
 
         /* HEADER */
         header {
@@ -44,23 +46,36 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 2rem;
+            margin-bottom: 1.5rem;
             flex-wrap: wrap;
             gap: 1rem;
         }
         header h1 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.5rem; }
         header p { color: #cbd5e1; font-size: 0.9rem; }
-        .rule-badge {
-            background: rgba(255,255,255,0.15);
-            padding: 0.5rem 1rem;
+
+        .controls-bar {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            background: rgba(255,255,255,0.12);
+            padding: 0.65rem 1rem;
             border-radius: 8px;
-            font-size: 0.85rem;
-            font-weight: 600;
+            flex-wrap: wrap;
+        }
+        .control-group { display: flex; align-items: center; gap: 0.45rem; font-size: 0.85rem; font-weight: 600; }
+        .control-group input {
+            width: 55px;
+            padding: 0.35rem;
+            border-radius: 4px;
+            border: none;
+            text-align: center;
+            font-weight: 700;
+            color: var(--navy);
         }
 
-        /* GRID LAYOUT */
+        /* CARDS & GRIDS */
         .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem; }
-        @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+        @media (max-width: 950px) { .grid-2 { grid-template-columns: 1fr; } }
 
         .card {
             background: var(--white);
@@ -68,6 +83,7 @@
             border-radius: 10px;
             padding: 1.5rem;
             box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+            margin-bottom: 1.5rem;
         }
         .card h2 {
             font-family: 'Plus Jakarta Sans', sans-serif;
@@ -79,31 +95,31 @@
         }
         .card-sub { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.25rem; }
 
-        /* GOOGLE SHEETS SYNC BAR */
-        .sync-bar {
-            display: flex;
-            gap: 0.75rem;
-            background: var(--bg-gray);
-            padding: 0.75rem;
+        /* CSV UPLOAD BOXES */
+        .upload-box {
+            border: 2px dashed var(--border);
             border-radius: 8px;
-            border: 1px solid var(--border);
-            margin-bottom: 1.25rem;
+            padding: 1rem;
+            background: var(--bg-gray);
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
         }
-        .sync-bar input {
-            flex: 1;
-            padding: 0.5rem 0.75rem;
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            font-size: 0.85rem;
-        }
+        .upload-box.boys { border-color: #93c5fd; background: #eff6ff; }
+        .upload-box.girls { border-color: #f9a8d4; background: #fdf2f8; }
+        .upload-header { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 0.9rem; }
+        .file-row { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+        input[type="file"] { font-size: 0.8rem; flex: 1; }
+
+        /* BUTTONS */
         .btn {
             background: var(--navy);
             color: var(--white);
             border: none;
-            padding: 0.55rem 1rem;
+            padding: 0.5rem 0.9rem;
             border-radius: 6px;
             font-weight: 600;
-            font-size: 0.85rem;
+            font-size: 0.82rem;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
@@ -112,14 +128,19 @@
         .btn:hover { background: var(--navy-dark); }
         .btn-green { background: var(--green); }
         .btn-green:hover { background: #15803d; }
+        .btn-pink { background: var(--pink); }
+        .btn-pink:hover { background: #be185d; }
+        .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text-main); }
+        .btn-outline:hover { background: var(--bg-gray); }
 
-        /* ADD ATHLETE FORM */
+        /* MANUAL ADD FORM */
         .add-row {
             display: grid;
-            grid-template-columns: 1.5fr 1fr 1fr auto;
+            grid-template-columns: 1.4fr 0.8fr 1.3fr 0.9fr auto;
             gap: 0.5rem;
             margin-bottom: 1rem;
         }
+        @media (max-width: 850px) { .add-row { grid-template-columns: 1fr 1fr; } }
         .add-row input, .add-row select {
             padding: 0.5rem;
             border: 1px solid var(--border);
@@ -127,38 +148,64 @@
             font-size: 0.85rem;
         }
 
-        /* TABLES */
-        table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+        /* TABS & TABLES */
+        .tab-bar { display: flex; gap: 0.5rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.75rem; }
+        .tab-btn {
+            padding: 0.45rem 1rem;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: var(--bg-gray);
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+        .tab-btn.active { background: var(--navy); color: var(--white); border-color: var(--navy); }
+
+        .table-wrap { overflow-x: auto; max-height: 360px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
         th {
+            position: sticky;
+            top: 0;
             text-align: left;
             padding: 0.65rem;
             background: var(--bg-gray);
             color: var(--text-muted);
             font-weight: 700;
             border-bottom: 1px solid var(--border);
+            z-index: 2;
         }
-        td { padding: 0.65rem; border-bottom: 1px solid var(--border); }
+        td { padding: 0.6rem 0.65rem; border-bottom: 1px solid var(--border); }
 
-        .pill {
-            padding: 0.2rem 0.55rem;
-            border-radius: 100px;
-            font-size: 0.75rem;
-            font-weight: 700;
-        }
+        .pill { padding: 0.2rem 0.55rem; border-radius: 100px; font-size: 0.75rem; font-weight: 700; display: inline-block; }
         .pill-green { background: var(--green-bg); color: var(--green); }
         .pill-orange { background: var(--orange-bg); color: var(--orange); }
         .pill-blue { background: var(--blue-bg); color: var(--blue); }
+        .pill-pink { background: var(--pink-bg); color: var(--pink); }
 
-        /* STRATEGY BOX */
-        .strategy-box {
-            background: var(--blue-bg);
-            border-left: 4px solid var(--blue);
-            padding: 1rem;
-            border-radius: 6px;
-            margin-top: 1rem;
-            font-size: 0.85rem;
+        /* RESULTS GRID */
+        .event-block {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 0.85rem;
+            overflow: hidden;
         }
-        .strategy-box strong { color: var(--navy); }
+        .event-block-header {
+            background: var(--bg-gray);
+            padding: 0.55rem 0.85rem;
+            font-weight: 700;
+            font-size: 0.88rem;
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border);
+        }
+        .event-entry-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0.85rem;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 0.84rem;
+        }
+        .event-entry-row:last-child { border-bottom: none; }
     </style>
 </head>
 <body>
@@ -166,242 +213,406 @@
 <div class="container">
     <header>
         <div>
-            <h1><i class="fa-solid fa-stopwatch"></i> Track & Field Meet Optimizer</h1>
-            <p>Sync PRs, enforce the 4-event limit, and outscore opponents automatically.</p>
+            <h1><i class="fa-solid fa-stopwatch"></i> Track & Field Meet Lineup Optimizer</h1>
+            <p>Upload separate Boys & Girls CSV rosters, customize event caps, and fill every event.</p>
         </div>
-        <div class="rule-badge">
-            <i class="fa-solid fa-shield-halved"></i> Max Rule: 4 Events / Athlete
+        <div class="controls-bar">
+            <div class="control-group" title="Max events one athlete can enter">
+                <i class="fa-solid fa-user-shield"></i>
+                <label for="maxEventsPerAthlete">Max Events / Athlete:</label>
+                <input type="number" id="maxEventsPerAthlete" value="4" min="1" max="19" onchange="renderRoster()">
+            </div>
+            <div class="control-group" title="How many athletes can enter each individual event">
+                <i class="fa-solid fa-users"></i>
+                <label for="maxEntriesPerEvent">Entries / Event:</label>
+                <input type="number" id="maxEntriesPerEvent" value="3" min="1" max="10">
+            </div>
         </div>
     </header>
 
-    <!-- STEP 1: GOOGLE SHEETS & ROSTER INPUT -->
-    <div class="card" style="margin-bottom: 1.5rem;">
-        <h2><i class="fa-solid fa-table text-green"></i> 1. Roster & Google Sheets PR Sync</h2>
-        <p class="card-sub">Paste a published Google Sheet CSV link to auto-sync team PRs, or manually add athletes below.</p>
+    <!-- STEP 1: SEPARATE BOYS & GIRLS CSV UPLOAD -->
+    <div class="card">
+        <h2><i class="fa-solid fa-file-csv"></i> 1. Upload Boys & Girls Rosters (CSV)</h2>
+        <p class="card-sub">Upload your Girls and Boys spreadsheets separately. Columns should be: <code>Name, 100m, 200m, 400m, 800m, 1600m, 3200m, 100H, 110H, 300H, 4x100, 4x200, 4x400, 4x800, High Jump, Long Jump, Triple Jump, Pole Vault, Shot Put, Discus</code></p>
         
-        <div class="sync-bar">
-            <input type="text" id="sheetUrl" placeholder="Paste Google Sheet Link (File > Share > Publish to web > CSV)..." value="https://docs.google.com/spreadsheets/d/e/2PACX-sample-track-prs/pub?output=csv">
-            <button class="btn btn-green" onclick="simulateSheetSync()"><i class="fa-solid fa-rotate"></i> Sync Sheet</button>
-        </div>
+        <div class="grid-2" style="margin-bottom: 0;">
+            <!-- BOYS UPLOAD -->
+            <div class="upload-box boys">
+                <div class="upload-header" style="color: var(--navy);">
+                    <span><i class="fa-solid fa-mars"></i> Boys Roster CSV</span>
+                    <button class="btn btn-outline" style="font-size: 0.75rem; padding: 0.25rem 0.6rem;" onclick="downloadTemplate('Boys')">
+                        <i class="fa-solid fa-download"></i> Sample Boys CSV
+                    </button>
+                </div>
+                <div class="file-row">
+                    <input type="file" id="boysCsvFile" accept=".csv">
+                    <button class="btn" onclick="handleCsvUpload('Boys')"><i class="fa-solid fa-upload"></i> Upload Boys</button>
+                </div>
+            </div>
 
-        <div class="add-row">
-            <input type="text" id="athName" placeholder="Athlete Name (e.g., Jordan Lee)">
-            <select id="athEvent">
-                <option value="100m">100m Dash</option>
-                <option value="200m">200m Dash</option>
-                <option value="400m">400m Dash</option>
-                <option value="800m">800m Run</option>
-                <option value="1600m">1600m Run</option>
-                <option value="Long Jump">Long Jump</option>
-            </select>
-            <input type="text" id="athMark" placeholder="PR (e.g., 11.15 or 21'4)">
-            <button class="btn" onclick="addPR()"><i class="fa-solid fa-plus"></i> Add PR</button>
-        </div>
-
-        <table>
-            <thead>
-                <tr>
-                    <th>Athlete</th>
-                    <th>100m</th>
-                    <th>200m</th>
-                    <th>400m</th>
-                    <th>1600m</th>
-                    <th>Long Jump</th>
-                    <th>Events Assigned</th>
-                </tr>
-            </thead>
-            <tbody id="rosterTable">
-                <!-- Populated by JS -->
-            </tbody>
-        </table>
-    </div>
-
-    <!-- STEP 2: OPPONENT COMPARISON & AUTO-LINEUP -->
-    <div class="grid-2">
-        <!-- LEFT: OPPONENT TIMES -->
-        <div class="card">
-            <h2><i class="fa-solid fa-users-viewfinder"></i> 2. Opponent Top Marks (Scout Data)</h2>
-            <p class="card-sub">Enter the opposing team's best marks so the optimizer knows where to stack points vs. pivot.</p>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Event</th>
-                        <th>Opponent #1 Mark</th>
-                        <th>Opponent #2 Mark</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td><strong>100m Dash</strong></td>
-                        <td>10.95s <span class="pill pill-orange">Strong</span></td>
-                        <td>11.10s</td>
-                    </tr>
-                    <tr>
-                        <td><strong>200m Dash</strong></td>
-                        <td>22.40s</td>
-                        <td>22.90s</td>
-                    </tr>
-                    <tr>
-                        <td><strong>400m Dash</strong></td>
-                        <td>51.80s <span class="pill pill-green">Winnable</span></td>
-                        <td>52.50s</td>
-                    </tr>
-                    <tr>
-                        <td><strong>1600m Run</strong></td>
-                        <td>4:30.00 <span class="pill pill-green">Winnable</span></td>
-                        <td>4:35.00</td>
-                    </tr>
-                    <tr>
-                        <td><strong>Long Jump</strong></td>
-                        <td>20' 6" <span class="pill pill-green">Winnable</span></td>
-                        <td>19' 11"</td>
-                    </tr>
-                </tbody>
-            </table>
-
-            <div style="margin-top: 1.25rem;">
-                <button class="btn btn-green" style="width: 100%; justify-content: center; padding: 0.75rem;" onclick="runOptimizer()">
-                    <i class="fa-solid fa-wand-magic-sparkles"></i> Auto-Generate Max-Point Lineup
-                </button>
+            <!-- GIRLS UPLOAD -->
+            <div class="upload-box girls">
+                <div class="upload-header" style="color: var(--pink);">
+                    <span><i class="fa-solid fa-venus"></i> Girls Roster CSV</span>
+                    <button class="btn btn-outline" style="font-size: 0.75rem; padding: 0.25rem 0.6rem;" onclick="downloadTemplate('Girls')">
+                        <i class="fa-solid fa-download"></i> Sample Girls CSV
+                    </button>
+                </div>
+                <div class="file-row">
+                    <input type="file" id="girlsCsvFile" accept=".csv">
+                    <button class="btn btn-pink" onclick="handleCsvUpload('Girls')"><i class="fa-solid fa-upload"></i> Upload Girls</button>
+                </div>
             </div>
         </div>
+    </div>
 
-        <!-- RIGHT: OPTIMIZED LINEUP OUTPUT -->
-        <div class="card">
-            <h2><i class="fa-solid fa-trophy" style="color: var(--orange);"></i> 3. Optimized Meet Lineup</h2>
-            <p class="card-sub">Automatically selects fastest eligible athletes without exceeding 4 events per person.</p>
-            
+    <!-- STEP 2: ROSTER VIEW & MANUAL ENTRY -->
+    <div class="card">
+        <h2><i class="fa-solid fa-clipboard-user"></i> 2. Active Team Roster & PRs</h2>
+        <p class="card-sub">Manually add or update an athlete's PR (use seconds for sprints/hurdles/relays, <code>M:SS.s</code> or seconds for distance, and feet/inches or decimal feet for field events).</p>
+
+        <div class="add-row">
+            <input type="text" id="athName" placeholder="Athlete Name (e.g., Maya Lin)">
+            <select id="athGender">
+                <option value="Girls">Girls</option>
+                <option value="Boys">Boys</option>
+            </select>
+            <select id="athEvent"></select>
+            <input type="text" id="athMark" placeholder="PR (e.g., 12.10 or 5:12.4)">
+            <button class="btn" onclick="addManualPR()"><i class="fa-solid fa-plus"></i> Add / Update</button>
+        </div>
+
+        <div class="tab-bar">
+            <button class="tab-btn active" id="tabAll" onclick="setRosterFilter('All')">All Athletes</button>
+            <button class="tab-btn" id="tabGirls" onclick="setRosterFilter('Girls')">Girls Roster</button>
+            <button class="tab-btn" id="tabBoys" onclick="setRosterFilter('Boys')">Boys Roster</button>
+        </div>
+
+        <div class="table-wrap">
             <table>
                 <thead>
                     <tr>
-                        <th>Event</th>
-                        <th>Selected Entry</th>
-                        <th>PR</th>
-                        <th>Proj. Finish</th>
+                        <th>Athlete</th>
+                        <th>Division</th>
+                        <th>Recorded PRs</th>
+                        <th>Assigned Load</th>
                     </tr>
                 </thead>
-                <tbody id="lineupOutput">
-                    <tr>
-                        <td colspan="4" style="text-align:center; color: var(--text-muted); padding: 2rem;">
-                            Click <strong>"Auto-Generate Max-Point Lineup"</strong> to calculate optimal entries.
-                        </td>
-                    </tr>
-                </tbody>
+                <tbody id="rosterTableBody"></tbody>
             </table>
+        </div>
+    </div>
 
-            <div class="strategy-box" id="strategyNote" style="display:none;">
-                <strong><i class="fa-solid fa-lightbulb"></i> AI Point Strategy:</strong> 
-                <span id="strategyText"></span>
+    <!-- STEP 3: GENERATE & VIEW RESULTS SORTED BY EVENT & GENDER -->
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem;">
+            <div>
+                <h2><i class="fa-solid fa-trophy" style="color: var(--orange);"></i> 3. Optimized Meet Lineup (Sorted by Event & Gender)</h2>
+                <p class="card-sub" style="margin-bottom: 0;">Fills as many spots per event as possible using the fastest/furthest eligible athletes without exceeding anyone's event cap.</p>
+            </div>
+            <button class="btn btn-green" style="padding: 0.75rem 1.25rem; font-size: 0.95rem;" onclick="generateFullLineup()">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Generate Full Meet Lineup
+            </button>
+        </div>
+
+        <div class="grid-2" style="margin-top: 1.25rem; margin-bottom: 0;">
+            <!-- GIRLS RESULTS COLUMN -->
+            <div>
+                <h3 style="color: var(--pink); margin-bottom: 0.75rem; font-size: 1.05rem; border-bottom: 2px solid var(--pink-bg); padding-bottom: 0.4rem;">
+                    <i class="fa-solid fa-venus"></i> Girls Division Lineup
+                </h3>
+                <div id="girlsLineupResults">
+                    <p style="color: var(--text-muted); font-size: 0.85rem;">Click "Generate Full Meet Lineup" to populate Girls events.</p>
+                </div>
+            </div>
+
+            <!-- BOYS RESULTS COLUMN -->
+            <div>
+                <h3 style="color: var(--navy); margin-bottom: 0.75rem; font-size: 1.05rem; border-bottom: 2px solid var(--blue-bg); padding-bottom: 0.4rem;">
+                    <i class="fa-solid fa-mars"></i> Boys Division Lineup
+                </h3>
+                <div id="boysLineupResults">
+                    <p style="color: var(--text-muted); font-size: 0.85rem;">Click "Generate Full Meet Lineup" to populate Boys events.</p>
+                </div>
             </div>
         </div>
     </div>
 </div>
 
 <script>
-    // Sample Roster Data (Simulates synced Google Sheet)
-    let athletes = [
-        { name: "Marcus Vance", prs: { "100m": 11.20, "200m": 22.30, "400m": 50.10, "1600m": 262.1, "Long Jump": 21.33 }, count: 0 },
-        { name: "Devon Brooks", prs: { "100m": 11.05, "200m": 22.15, "400m": 51.20, "1600m": null, "Long Jump": 20.8 }, count: 0 },
-        { name: "Tyler Reed",   prs: { "100m": 11.40, "200m": 23.10, "400m": 52.90, "1600m": 271.0, "Long Jump": null }, count: 0 },
-        { name: "Jordan Blake", prs: { "100m": 11.12, "200m": 22.50, "400m": null,  "1600m": null, "Long Jump": 19.5 }, count: 0 }
+    // ALL 19 OFFICIAL EVENTS IN EXACT ORDER
+    const ALL_EVENTS = [
+        { id: "100m",  name: "100-Meter Dash",         type: "track", gender: "Both" },
+        { id: "200m",  name: "200-Meter Dash",         type: "track", gender: "Both" },
+        { id: "400m",  name: "400-Meter Dash",         type: "track", gender: "Both" },
+        { id: "800m",  name: "800-Meter Run",          type: "track", gender: "Both" },
+        { id: "1600m", name: "1600-Meter Run",         type: "track", gender: "Both" },
+        { id: "3200m", name: "3200-Meter Run",         type: "track", gender: "Both" },
+        { id: "100H",  name: "100-Meter Hurdles",      type: "track", gender: "Girls" },
+        { id: "110H",  name: "110-Meter Hurdles",      type: "track", gender: "Boys" },
+        { id: "300H",  name: "300-Meter Hurdles",      type: "track", gender: "Both" },
+        { id: "4x100", name: "4x100-Meter Relay",      type: "relay", gender: "Both" },
+        { id: "4x200", name: "4x200-Meter Relay",      type: "relay", gender: "Both" },
+        { id: "4x400", name: "4x400-Meter Relay",      type: "relay", gender: "Both" },
+        { id: "4x800", name: "4x800-Meter Relay",      type: "relay", gender: "Both" },
+        { id: "HJ",    name: "High Jump",              type: "field", gender: "Both" },
+        { id: "LJ",    name: "Long Jump",              type: "field", gender: "Both" },
+        { id: "TJ",    name: "Triple Jump",            type: "field", gender: "Both" },
+        { id: "PV",    name: "Pole Vault",             type: "field", gender: "Both" },
+        { id: "SP",    name: "Shot Put",               type: "field", gender: "Both" },
+        { id: "DISC",  name: "Discus",                 type: "field", gender: "Both" }
     ];
 
-    function formatMark(event, val) {
-        if (!val) return "--";
-        if (event === "1600m") {
-            let mins = Math.floor(val / 60);
-            let secs = (val % 60).toFixed(1).padStart(4, '0');
-            return `${mins}:${secs}`;
+    // Populate manual dropdown
+    const eventSelect = document.getElementById("athEvent");
+    ALL_EVENTS.forEach(ev => {
+        const opt = document.createElement("option");
+        opt.value = ev.id;
+        opt.textContent = ev.gender === "Both" ? ev.name : `${ev.name} (${ev.gender})`;
+        eventSelect.appendChild(opt);
+    });
+
+    // Starter Sample Data (Boys & Girls)
+    let roster = [
+        { name: "Marcus Vance",   gender: "Boys",  prs: { "100m": 11.15, "200m": 22.30, "400m": 50.10, "4x100": 10.90, "4x400": 49.80, "LJ": 21.25 }, assigned: [] },
+        { name: "Devon Brooks",   gender: "Boys",  prs: { "100m": 11.02, "200m": 22.05, "110H": 14.85, "300H": 39.90, "4x100": 10.80, "HJ": 6.17 }, assigned: [] },
+        { name: "Tyler Reed",     gender: "Boys",  prs: { "800m": 118.4, "1600m": 264.2, "3200m": 580.0, "4x800": 117.5 }, assigned: [] },
+        { name: "Jordan Blake",   gender: "Boys",  prs: { "100m": 11.25, "200m": 22.60, "400m": 51.40, "4x100": 11.05, "4x200": 22.40, "TJ": 43.5 }, assigned: [] },
+        { name: "Caleb Stone",    gender: "Boys",  prs: { "SP": 48.5, "DISC": 142.0, "PV": 13.5 }, assigned: [] },
+        { name: "Sarah Jenkins",  gender: "Girls", prs: { "100m": 12.10, "200m": 24.80, "100H": 14.90, "300H": 44.50, "4x100": 11.95, "LJ": 18.2 }, assigned: [] },
+        { name: "Elena Rostova",  gender: "Girls", prs: { "400m": 57.20, "800m": 136.5, "1600m": 308.0, "4x400": 56.80, "4x800": 135.0 }, assigned: [] },
+        { name: "Maya Lin",       gender: "Girls", prs: { "100m": 12.35, "200m": 25.10, "4x100": 12.15, "4x200": 24.90, "HJ": 5.33, "TJ": 37.8 }, assigned: [] },
+        { name: "Chloe Davis",    gender: "Girls", prs: { "1600m": 315.4, "3200m": 675.0, "800m": 140.2, "4x800": 139.0 }, assigned: [] },
+        { name: "Zoe Carter",     gender: "Girls", prs: { "SP": 38.2, "DISC": 118.5, "PV": 11.0 }, assigned: [] }
+    ];
+
+    let currentFilter = "All";
+
+    // Parse time/distance strings (e.g. "4:24.2" -> 264.2 seconds, "11.20" -> 11.20)
+    function parseMarkToNumber(raw) {
+        if (!raw) return null;
+        let str = String(raw).trim();
+        if (!str) return null;
+        if (str.includes(":")) {
+            let parts = str.split(":");
+            return (parseFloat(parts[0]) * 60) + parseFloat(parts[1]);
         }
-        if (event === "Long Jump") {
-            let feet = Math.floor(val);
-            let inches = Math.round((val - feet) * 12);
-            return `${feet}' ${inches}"`;
+        let num = parseFloat(str.replace(/[^0-9.]/g, ""));
+        return isNaN(num) ? null : num;
+    }
+
+    // Format numbers back to readable track times or field distances
+    function formatDisplayMark(evId, val) {
+        if (val === null || val === undefined) return "--";
+        const evObj = ALL_EVENTS.find(e => e.id === evId);
+        if (evObj && evObj.type === "field") {
+            return val.toFixed(2) + " ft";
+        }
+        if (val >= 60) {
+            let mins = Math.floor(val / 60);
+            let secs = (val % 60).toFixed(2).padStart(5, "0");
+            return `${mins}:${secs}`;
         }
         return val.toFixed(2) + "s";
     }
 
+    function setRosterFilter(gender) {
+        currentFilter = gender;
+        document.getElementById("tabAll").classList.toggle("active", gender === "All");
+        document.getElementById("tabGirls").classList.toggle("active", gender === "Girls");
+        document.getElementById("tabBoys").classList.toggle("active", gender === "Boys");
+        renderRoster();
+    }
+
     function renderRoster() {
-        const tbody = document.getElementById("rosterTable");
+        const tbody = document.getElementById("rosterTableBody");
+        const maxCap = parseInt(document.getElementById("maxEventsPerAthlete").value) || 4;
         tbody.innerHTML = "";
-        athletes.forEach(a => {
-            const badgeClass = a.count >= 4 ? "pill-orange" : "pill-blue";
+
+        const filtered = roster.filter(a => currentFilter === "All" || a.gender === currentFilter);
+
+        filtered.forEach(ath => {
+            let prBadges = Object.entries(ath.prs)
+                .filter(([_, v]) => v !== null)
+                .map(([k, v]) => `<span class="pill pill-blue" style="margin:2px;">${k}: ${formatDisplayMark(k, v)}</span>`)
+                .join(" ");
+
+            let genderPill = ath.gender === "Girls"
+                ? `<span class="pill pill-pink">Girls</span>`
+                : `<span class="pill pill-blue">Boys</span>`;
+
+            let loadClass = ath.assigned.length >= maxCap ? "pill-orange" : "pill-green";
+
             tbody.innerHTML += `
                 <tr>
-                    <td><strong>${a.name}</strong></td>
-                    <td>${formatMark("100m", a.prs["100m"])}</td>
-                    <td>${formatMark("200m", a.prs["200m"])}</td>
-                    <td>${formatMark("400m", a.prs["400m"])}</td>
-                    <td>${formatMark("1600m", a.prs["1600m"])}</td>
-                    <td>${formatMark("Long Jump", a.prs["Long Jump"])}</td>
-                    <td><span class="pill ${badgeClass}">${a.count} / 4 Events</span></td>
+                    <td><strong>${ath.name}</strong></td>
+                    <td>${genderPill}</td>
+                    <td>${prBadges || "No PRs entered"}</td>
+                    <td><span class="pill ${loadClass}">${ath.assigned.length} / ${maxCap} Events</span></td>
                 </tr>
             `;
         });
     }
 
-    function simulateSheetSync() {
-        alert("Google Sheet synced! All athlete PRs are up to date.");
-        renderRoster();
-    }
-
-    function addPR() {
+    function addManualPR() {
         const name = document.getElementById("athName").value.trim();
-        const ev = document.getElementById("athEvent").value;
-        const mark = parseFloat(document.getElementById("athMark").value);
-        if (!name || isNaN(mark)) return alert("Enter a valid name and numeric mark.");
+        const gender = document.getElementById("athGender").value;
+        const evId = document.getElementById("athEvent").value;
+        const rawMark = document.getElementById("athMark").value;
+        const parsed = parseMarkToNumber(rawMark);
 
-        let existing = athletes.find(a => a.name.toLowerCase() === name.toLowerCase());
-        if (existing) {
-            existing.prs[ev] = mark;
-        } else {
-            let newPrs = { "100m": null, "200m": null, "400m": null, "1600m": null, "Long Jump": null };
-            newPrs[ev] = mark;
-            athletes.push({ name: name, prs: newPrs, count: 0 });
+        if (!name || parsed === null) {
+            alert("Please enter a valid athlete name and numeric mark.");
+            return;
         }
+
+        let existing = roster.find(a => a.name.toLowerCase() === name.toLowerCase() && a.gender === gender);
+        if (existing) {
+            existing.prs[evId] = parsed;
+        } else {
+            roster.push({ name, gender, prs: { [evId]: parsed }, assigned: [] });
+        }
+
         document.getElementById("athName").value = "";
         document.getElementById("athMark").value = "";
         renderRoster();
     }
 
-    // Smart Greedy Optimizer enforcing 4-event limit + opponent strategy
-    function runOptimizer() {
-        athletes.forEach(a => a.count = 0);
-        const events = ["400m", "1600m", "Long Jump", "200m", "100m"]; // Prioritizes winnable events first!
-        const output = document.getElementById("lineupOutput");
-        output.innerHTML = "";
+    // CSV UPLOAD HANDLER (SEPARATE FOR BOYS AND GIRLS)
+    function handleCsvUpload(gender) {
+        const inputId = gender === "Boys" ? "boysCsvFile" : "girlsCsvFile";
+        const fileInput = document.getElementById(inputId);
+        if (!fileInput.files || fileInput.files.length === 0) {
+            alert(`Please select a ${gender} CSV file first.`);
+            return;
+        }
 
-        events.forEach(ev => {
-            // Filter eligible athletes (< 4 events) who have a PR in this event
-            let eligible = athletes.filter(a => a.count < 4 && a.prs[ev] !== null);
-            
-            // Sort fastest/furthest
-            eligible.sort((a, b) => ev === "Long Jump" ? b.prs[ev] - a.prs[ev] : a.prs[ev] - b.prs[ev]);
+        const file = fileInput.files[0];
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const lines = e.target.result.split(/\r?\n/).filter(l => l.trim() !== "");
+            if (lines.length < 2) return alert("CSV file appears empty.");
 
-            if (eligible.length > 0) {
-                let chosen = eligible[0];
-                chosen.count++;
-                let proj = (ev === "400m" || ev === "1600m" || ev === "Long Jump") ? "1st (5 pts)" : "2nd (3 pts)";
-                let pillColor = proj.includes("1st") ? "pill-green" : "pill-blue";
+            const headers = lines[0].split(",").map(h => h.trim());
+            // Remove previous athletes of this gender so re-uploading replaces cleanly
+            roster = roster.filter(a => a.gender !== gender);
 
-                output.innerHTML += `
-                    <tr>
-                        <td><strong>${ev}</strong></td>
-                        <td>${chosen.name}</td>
-                        <td>${formatMark(ev, chosen.prs[ev])}</td>
-                        <td><span class="pill ${pillColor}">${proj}</span></td>
-                    </tr>
-                `;
+            for (let i = 1; i < lines.length; i++) {
+                const cols = lines[i].split(",").map(c => c.trim());
+                const athName = cols[0];
+                if (!athName) continue;
+
+                let prs = {};
+                for (let j = 1; j < headers.length; j++) {
+                    const colHeader = headers[j];
+                    // Match header to event ID
+                    const matchedEv = ALL_EVENTS.find(ev =>
+                        ev.id.toLowerCase() === colHeader.toLowerCase() ||
+                        ev.name.toLowerCase() === colHeader.toLowerCase()
+                    );
+                    if (matchedEv && cols[j]) {
+                        const val = parseMarkToNumber(cols[j]);
+                        if (val !== null) prs[matchedEv.id] = val;
+                    }
+                }
+                roster.push({ name: athName, gender: gender, prs: prs, assigned: [] });
             }
-        });
 
-        renderRoster();
-        document.getElementById("strategyNote").style.display = "block";
-        document.getElementById("strategyText").innerText = 
-            "Opponent has a dominant 100m sprinter (10.95s). Instead of burning Marcus Vance's 4-event cap in the 100m for 2nd place, the engine prioritized Marcus in the 400m, 1600m, and Long Jump to sweep 1st-place points (+15 pts).";
+            alert(`Successfully imported ${gender} CSV roster!`);
+            renderRoster();
+        };
+        reader.readAsText(file);
     }
 
-    // Initial load
+    // DOWNLOAD SAMPLE CSV TEMPLATE FOR COACHES
+    function downloadTemplate(gender) {
+        const headers = ["Name", ...ALL_EVENTS.map(e => e.id)].join(",");
+        const sampleRow = gender === "Boys"
+            ? "Alex Mercer,11.10,22.40,50.50,1:59.2,4:25.0,9:40.0,,14.95,40.10,10.95,22.20,50.10,1:58.5,6.0,21.5,43.0,13.0,46.0,135.0"
+            : "Taylor Swiftfoot,12.20,25.00,58.10,2:18.0,5:10.0,11:15.0,15.10,,45.20,12.05,24.80,57.50,2:17.0,5.2,17.8,36.5,10.5,36.0,112.0";
+
+        const blob = new Blob([headers + "\n" + sampleRow], { type: "text/csv" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `${gender.toLowerCase()}_track_roster_template.csv`;
+        a.click();
+    }
+
+    // MULTI-ENTRY GREEDY LINEUP ENGINE (SORTED BY EVENT & GENDER)
+    function generateFullLineup() {
+        const maxEventsPerPerson = parseInt(document.getElementById("maxEventsPerAthlete").value) || 4;
+        const maxEntriesPerEvent = parseInt(document.getElementById("maxEntriesPerEvent").value) || 3;
+
+        // Reset current assignments
+        roster.forEach(a => a.assigned = []);
+
+        renderDivisionLineup("Girls", "girlsLineupResults", maxEventsPerPerson, maxEntriesPerEvent);
+        renderDivisionLineup("Boys", "boysLineupResults", maxEventsPerPerson, maxEntriesPerEvent);
+        renderRoster();
+    }
+
+    function renderDivisionLineup(gender, containerId, maxEventsPerPerson, maxEntriesPerEvent) {
+        const container = document.getElementById(containerId);
+        container.innerHTML = "";
+
+        // Filter events applicable to this gender
+        const divisionEvents = ALL_EVENTS.filter(ev => ev.gender === "Both" || ev.gender === gender);
+
+        divisionEvents.forEach(ev => {
+            // Relays need 4 legs; individual events fill up to maxEntriesPerEvent
+            const slotsNeeded = ev.type === "relay" ? 4 : maxEntriesPerEvent;
+
+            // Find all athletes of this gender who have a PR in this event AND are under their personal event cap
+            let candidates = roster.filter(a =>
+                a.gender === gender &&
+                a.prs[ev.id] !== undefined &&
+                a.prs[ev.id] !== null &&
+                a.assigned.length < maxEventsPerPerson
+            );
+
+            // Sort best first: Field events = highest mark wins; Track/Relays = lowest time wins
+            candidates.sort((a, b) => {
+                return ev.type === "field"
+                    ? b.prs[ev.id] - a.prs[ev.id]
+                    : a.prs[ev.id] - b.prs[ev.id];
+            });
+
+            // Pick top available athletes up to slotsNeeded
+            const selected = candidates.slice(0, slotsNeeded);
+            selected.forEach(ath => ath.assigned.push(ev.id));
+
+            // Render event card
+            let rowsHtml = "";
+            if (selected.length === 0) {
+                rowsHtml = `<div class="event-entry-row" style="color: var(--text-muted); font-style: italic;">No eligible athletes remaining under event limit</div>`;
+            } else {
+                selected.forEach((ath, idx) => {
+                    const label = ev.type === "relay" ? `Leg ${idx + 1}` : `Entry #${idx + 1}`;
+                    rowsHtml += `
+                        <div class="event-entry-row">
+                            <span><strong>${label}:</strong> ${ath.name} <span style="color:var(--text-muted); font-size:0.75rem;">(${ath.assigned.length}/${maxEventsPerPerson} events)</span></span>
+                            <span style="font-weight: 700; color: var(--navy);">${formatDisplayMark(ev.id, ath.prs[ev.id])}</span>
+                        </div>
+                    `;
+                });
+            }
+
+            const statusBadge = `<span class="pill ${selected.length > 0 ? 'pill-green' : 'pill-orange'}">${selected.length} / ${slotsNeeded} Filled</span>`;
+
+            container.innerHTML += `
+                <div class="event-block">
+                    <div class="event-block-header">
+                        <span>${ev.name}</span>
+                        ${statusBadge}
+                    </div>
+                    ${rowsHtml}
+                </div>
+            `;
+        });
+    }
+
+    // Initial render
     renderRoster();
 </script>
 
