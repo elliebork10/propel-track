@@ -95,7 +95,7 @@
         }
         .card-sub { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.25rem; }
 
-        /* CSV UPLOAD BOXES */
+        /* SYNC & UPLOAD BOXES */
         .upload-box {
             border: 2px dashed var(--border);
             border-radius: 8px;
@@ -103,35 +103,46 @@
             background: var(--bg-gray);
             display: flex;
             flex-direction: column;
-            gap: 0.65rem;
+            gap: 0.75rem;
         }
         .upload-box.boys { border-color: #93c5fd; background: #eff6ff; }
         .upload-box.girls { border-color: #f9a8d4; background: #fdf2f8; }
-        .upload-header { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 0.9rem; }
+        .upload-header { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 0.92rem; }
         .file-row { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
-        input[type="file"] { font-size: 0.8rem; flex: 1; }
+        .sheet-input {
+            flex: 1;
+            padding: 0.48rem 0.65rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.8rem;
+            background: var(--white);
+        }
+        input[type="file"] { font-size: 0.78rem; flex: 1; }
 
         /* BUTTONS */
         .btn {
             background: var(--navy);
             color: var(--white);
             border: none;
-            padding: 0.5rem 0.9rem;
+            padding: 0.5rem 0.85rem;
             border-radius: 6px;
             font-weight: 600;
-            font-size: 0.82rem;
+            font-size: 0.8rem;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
             gap: 0.4rem;
+            white-space: nowrap;
         }
         .btn:hover { background: var(--navy-dark); }
         .btn-green { background: var(--green); }
         .btn-green:hover { background: #15803d; }
         .btn-pink { background: var(--pink); }
         .btn-pink:hover { background: #be185d; }
-        .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text-main); }
+        .btn-outline { background: var(--white); border: 1px solid var(--border); color: var(--text-main); }
         .btn-outline:hover { background: var(--bg-gray); }
+        .btn-danger { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
+        .btn-danger:hover { background: #fecaca; }
 
         /* MANUAL ADD FORM */
         .add-row {
@@ -149,7 +160,8 @@
         }
 
         /* TABS & TABLES */
-        .tab-bar { display: flex; gap: 0.5rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.75rem; }
+        .tab-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem; }
+        .tab-group { display: flex; gap: 0.5rem; }
         .tab-btn {
             padding: 0.45rem 1rem;
             border-radius: 6px;
@@ -206,6 +218,8 @@
             font-size: 0.84rem;
         }
         .event-entry-row:last-child { border-bottom: none; }
+
+        .sync-status { font-size: 0.78rem; color: var(--text-muted); font-weight: 500; }
     </style>
 </head>
 <body>
@@ -214,53 +228,66 @@
     <header>
         <div>
             <h1><i class="fa-solid fa-stopwatch"></i> Track & Field Meet Lineup Optimizer</h1>
-            <p>Upload separate Boys & Girls CSV rosters, customize event caps, and fill every event.</p>
+            <p>Auto-saves your roster in browser storage & syncs live from Google Sheets.</p>
         </div>
         <div class="controls-bar">
             <div class="control-group" title="Max events one athlete can enter">
                 <i class="fa-solid fa-user-shield"></i>
                 <label for="maxEventsPerAthlete">Max Events / Athlete:</label>
-                <input type="number" id="maxEventsPerAthlete" value="4" min="1" max="19" onchange="renderRoster()">
+                <input type="number" id="maxEventsPerAthlete" value="4" min="1" max="19" onchange="saveState(); renderRoster();">
             </div>
             <div class="control-group" title="How many athletes can enter each individual event">
                 <i class="fa-solid fa-users"></i>
                 <label for="maxEntriesPerEvent">Entries / Event:</label>
-                <input type="number" id="maxEntriesPerEvent" value="3" min="1" max="10">
+                <input type="number" id="maxEntriesPerEvent" value="3" min="1" max="10" onchange="saveState();">
             </div>
         </div>
     </header>
 
-    <!-- STEP 1: SEPARATE BOYS & GIRLS CSV UPLOAD -->
+    <!-- STEP 1: LIVE GOOGLE SHEETS AUTO-SYNC OR ONE-TIME CSV UPLOAD -->
     <div class="card">
-        <h2><i class="fa-solid fa-file-csv"></i> 1. Upload Boys & Girls Rosters (CSV)</h2>
-        <p class="card-sub">Upload your Girls and Boys spreadsheets separately. Columns should be: <code>Name, 100m, 200m, 400m, 800m, 1600m, 3200m, 100H, 110H, 300H, 4x100, 4x200, 4x400, 4x800, High Jump, Long Jump, Triple Jump, Pole Vault, Shot Put, Discus</code></p>
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.35rem;">
+            <h2><i class="fa-solid fa-rotate text-green"></i> 1. Live Google Sheets Sync (or CSV Upload)</h2>
+            <span class="sync-status" id="lastSyncStatus"><i class="fa-solid fa-check-circle" style="color: var(--green);"></i> Roster auto-saved locally</span>
+        </div>
+        <p class="card-sub">
+            <strong>Best for coaches:</strong> In Google Sheets, click <em>File &rarr; Share &rarr; Publish to web &rarr; choose Boys or Girls tab &rarr; Comma-separated values (.csv)</em> and paste the link below. Whenever you edit a PR in Google Sheets, this page updates automatically on open or when you click <strong>Sync Now</strong>.
+        </p>
         
         <div class="grid-2" style="margin-bottom: 0;">
-            <!-- BOYS UPLOAD -->
+            <!-- BOYS SYNC & UPLOAD -->
             <div class="upload-box boys">
                 <div class="upload-header" style="color: var(--navy);">
-                    <span><i class="fa-solid fa-mars"></i> Boys Roster CSV</span>
-                    <button class="btn btn-outline" style="font-size: 0.75rem; padding: 0.25rem 0.6rem;" onclick="downloadTemplate('Boys')">
-                        <i class="fa-solid fa-download"></i> Sample Boys CSV
+                    <span><i class="fa-solid fa-mars"></i> Boys Google Sheet / CSV</span>
+                    <button class="btn btn-outline" style="font-size: 0.74rem; padding: 0.25rem 0.6rem;" onclick="downloadTemplate('Boys')">
+                        <i class="fa-solid fa-download"></i> Template CSV
                     </button>
                 </div>
                 <div class="file-row">
+                    <input type="text" id="boysSheetUrl" class="sheet-input" placeholder="Paste published Boys Google Sheet CSV link..." onchange="saveState()">
+                    <button class="btn btn-green" onclick="syncGoogleSheet('Boys')"><i class="fa-solid fa-rotate"></i> Sync Now</button>
+                </div>
+                <div class="file-row" style="border-top: 1px solid #dbeafe; padding-top: 0.5rem;">
                     <input type="file" id="boysCsvFile" accept=".csv">
-                    <button class="btn" onclick="handleCsvUpload('Boys')"><i class="fa-solid fa-upload"></i> Upload Boys</button>
+                    <button class="btn" onclick="handleCsvUpload('Boys')"><i class="fa-solid fa-upload"></i> Upload CSV File</button>
                 </div>
             </div>
 
-            <!-- GIRLS UPLOAD -->
+            <!-- GIRLS SYNC & UPLOAD -->
             <div class="upload-box girls">
                 <div class="upload-header" style="color: var(--pink);">
-                    <span><i class="fa-solid fa-venus"></i> Girls Roster CSV</span>
-                    <button class="btn btn-outline" style="font-size: 0.75rem; padding: 0.25rem 0.6rem;" onclick="downloadTemplate('Girls')">
-                        <i class="fa-solid fa-download"></i> Sample Girls CSV
+                    <span><i class="fa-solid fa-venus"></i> Girls Google Sheet / CSV</span>
+                    <button class="btn btn-outline" style="font-size: 0.74rem; padding: 0.25rem 0.6rem;" onclick="downloadTemplate('Girls')">
+                        <i class="fa-solid fa-download"></i> Template CSV
                     </button>
                 </div>
                 <div class="file-row">
+                    <input type="text" id="girlsSheetUrl" class="sheet-input" placeholder="Paste published Girls Google Sheet CSV link..." onchange="saveState()">
+                    <button class="btn btn-green" onclick="syncGoogleSheet('Girls')"><i class="fa-solid fa-rotate"></i> Sync Now</button>
+                </div>
+                <div class="file-row" style="border-top: 1px solid #fce7f3; padding-top: 0.5rem;">
                     <input type="file" id="girlsCsvFile" accept=".csv">
-                    <button class="btn btn-pink" onclick="handleCsvUpload('Girls')"><i class="fa-solid fa-upload"></i> Upload Girls</button>
+                    <button class="btn btn-pink" onclick="handleCsvUpload('Girls')"><i class="fa-solid fa-upload"></i> Upload CSV File</button>
                 </div>
             </div>
         </div>
@@ -269,7 +296,7 @@
     <!-- STEP 2: ROSTER VIEW & MANUAL ENTRY -->
     <div class="card">
         <h2><i class="fa-solid fa-clipboard-user"></i> 2. Active Team Roster & PRs</h2>
-        <p class="card-sub">Manually add or update an athlete's PR (use seconds for sprints/hurdles/relays, <code>M:SS.s</code> or seconds for distance, and feet/inches or decimal feet for field events).</p>
+        <p class="card-sub">Your roster stays saved automatically even if you refresh or close the browser. You can also quick-edit or add PRs below.</p>
 
         <div class="add-row">
             <input type="text" id="athName" placeholder="Athlete Name (e.g., Maya Lin)">
@@ -283,9 +310,12 @@
         </div>
 
         <div class="tab-bar">
-            <button class="tab-btn active" id="tabAll" onclick="setRosterFilter('All')">All Athletes</button>
-            <button class="tab-btn" id="tabGirls" onclick="setRosterFilter('Girls')">Girls Roster</button>
-            <button class="tab-btn" id="tabBoys" onclick="setRosterFilter('Boys')">Boys Roster</button>
+            <div class="tab-group">
+                <button class="tab-btn active" id="tabAll" onclick="setRosterFilter('All')">All Athletes</button>
+                <button class="tab-btn" id="tabGirls" onclick="setRosterFilter('Girls')">Girls Roster</button>
+                <button class="tab-btn" id="tabBoys" onclick="setRosterFilter('Boys')">Boys Roster</button>
+            </div>
+            <button class="btn btn-danger" onclick="resetToDemoData()"><i class="fa-solid fa-trash-can"></i> Reset Saved Data</button>
         </div>
 
         <div class="table-wrap">
@@ -296,6 +326,7 @@
                         <th>Division</th>
                         <th>Recorded PRs</th>
                         <th>Assigned Load</th>
+                        <th style="text-align: right;">Action</th>
                     </tr>
                 </thead>
                 <tbody id="rosterTableBody"></tbody>
@@ -308,7 +339,7 @@
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem;">
             <div>
                 <h2><i class="fa-solid fa-trophy" style="color: var(--orange);"></i> 3. Optimized Meet Lineup (Sorted by Event & Gender)</h2>
-                <p class="card-sub" style="margin-bottom: 0;">Fills as many spots per event as possible using the fastest/furthest eligible athletes without exceeding anyone's event cap.</p>
+                <p class="card-sub" style="margin-bottom: 0;">Fills every event and enforces full 4-person relays without exceeding anyone's personal event cap.</p>
             </div>
             <button class="btn btn-green" style="padding: 0.75rem 1.25rem; font-size: 0.95rem;" onclick="generateFullLineup()">
                 <i class="fa-solid fa-wand-magic-sparkles"></i> Generate Full Meet Lineup
@@ -316,7 +347,6 @@
         </div>
 
         <div class="grid-2" style="margin-top: 1.25rem; margin-bottom: 0;">
-            <!-- GIRLS RESULTS COLUMN -->
             <div>
                 <h3 style="color: var(--pink); margin-bottom: 0.75rem; font-size: 1.05rem; border-bottom: 2px solid var(--pink-bg); padding-bottom: 0.4rem;">
                     <i class="fa-solid fa-venus"></i> Girls Division Lineup
@@ -326,7 +356,6 @@
                 </div>
             </div>
 
-            <!-- BOYS RESULTS COLUMN -->
             <div>
                 <h3 style="color: var(--navy); margin-bottom: 0.75rem; font-size: 1.05rem; border-bottom: 2px solid var(--blue-bg); padding-bottom: 0.4rem;">
                     <i class="fa-solid fa-mars"></i> Boys Division Lineup
@@ -340,7 +369,8 @@
 </div>
 
 <script>
-    // ALL 19 OFFICIAL EVENTS IN EXACT ORDER
+    const STORAGE_KEY = "propel_track_optimizer_v1";
+
     const ALL_EVENTS = [
         { id: "100m",  name: "100-Meter Dash",         type: "track", gender: "Both" },
         { id: "200m",  name: "200-Meter Dash",         type: "track", gender: "Both" },
@@ -363,17 +393,7 @@
         { id: "DISC",  name: "Discus",                 type: "field", gender: "Both" }
     ];
 
-    // Populate manual dropdown
-    const eventSelect = document.getElementById("athEvent");
-    ALL_EVENTS.forEach(ev => {
-        const opt = document.createElement("option");
-        opt.value = ev.id;
-        opt.textContent = ev.gender === "Both" ? ev.name : `${ev.name} (${ev.gender})`;
-        eventSelect.appendChild(opt);
-    });
-
-    // Starter Sample Data (Boys & Girls - enough runners to fill 4-person relays)
-    let roster = [
+    const DEFAULT_ROSTER = [
         { name: "Marcus Vance",   gender: "Boys",  prs: { "100m": 11.15, "200m": 22.30, "400m": 50.10, "4x100": 10.90, "4x400": 49.80, "LJ": 21.25 }, assigned: [] },
         { name: "Devon Brooks",   gender: "Boys",  prs: { "100m": 11.02, "200m": 22.05, "110H": 14.85, "300H": 39.90, "4x100": 10.80, "HJ": 6.17 }, assigned: [] },
         { name: "Tyler Reed",     gender: "Boys",  prs: { "400m": 52.10, "800m": 118.4, "1600m": 264.2, "3200m": 580.0, "4x800": 117.5 }, assigned: [] },
@@ -382,7 +402,6 @@
         { name: "Ethan Cole",     gender: "Boys",  prs: { "800m": 120.5, "1600m": 270.1, "3200m": 595.0 }, assigned: [] },
         { name: "Liam Hayes",     gender: "Boys",  prs: { "800m": 124.0, "1600m": 278.0 }, assigned: [] },
         { name: "Caleb Stone",    gender: "Boys",  prs: { "SP": 48.5, "DISC": 142.0, "PV": 13.5 }, assigned: [] },
-
         { name: "Sarah Jenkins",  gender: "Girls", prs: { "100m": 12.10, "200m": 24.80, "100H": 14.90, "300H": 44.50, "4x100": 11.95, "LJ": 18.2 }, assigned: [] },
         { name: "Elena Rostova",  gender: "Girls", prs: { "400m": 57.20, "800m": 136.5, "1600m": 308.0, "4x400": 56.80, "4x800": 135.0 }, assigned: [] },
         { name: "Maya Lin",       gender: "Girls", prs: { "100m": 12.35, "200m": 25.10, "400m": 59.40, "4x100": 12.15, "4x200": 24.90, "HJ": 5.33, "TJ": 37.8 }, assigned: [] },
@@ -393,7 +412,68 @@
         { name: "Zoe Carter",     gender: "Girls", prs: { "SP": 38.2, "DISC": 118.5, "PV": 11.0 }, assigned: [] }
     ];
 
+    let roster = [];
     let currentFilter = "All";
+
+    // Populate manual dropdown
+    const eventSelect = document.getElementById("athEvent");
+    ALL_EVENTS.forEach(ev => {
+        const opt = document.createElement("option");
+        opt.value = ev.id;
+        opt.textContent = ev.gender === "Both" ? ev.name : `${ev.name} (${ev.gender})`;
+        eventSelect.appendChild(opt);
+    });
+
+    // SAVE & LOAD FROM LOCALSTORAGE SO REFRESHES NEVER WIPE YOUR WORK
+    function saveState() {
+        const state = {
+            roster: roster,
+            boysSheetUrl: document.getElementById("boysSheetUrl").value.trim(),
+            girlsSheetUrl: document.getElementById("girlsSheetUrl").value.trim(),
+            maxEventsPerAthlete: document.getElementById("maxEventsPerAthlete").value,
+            maxEntriesPerEvent: document.getElementById("maxEntriesPerEvent").value
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        document.getElementById("lastSyncStatus").innerHTML =
+            `<i class="fa-solid fa-check-circle" style="color: var(--green);"></i> Saved automatically (${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})})`;
+    }
+
+    async function loadState() {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+            try {
+                const state = JSON.parse(raw);
+                roster = state.roster || JSON.parse(JSON.stringify(DEFAULT_ROSTER));
+                if (state.boysSheetUrl) document.getElementById("boysSheetUrl").value = state.boysSheetUrl;
+                if (state.girlsSheetUrl) document.getElementById("girlsSheetUrl").value = state.girlsSheetUrl;
+                if (state.maxEventsPerAthlete) document.getElementById("maxEventsPerAthlete").value = state.maxEventsPerAthlete;
+                if (state.maxEntriesPerEvent) document.getElementById("maxEntriesPerEvent").value = state.maxEntriesPerEvent;
+            } catch (e) {
+                roster = JSON.parse(JSON.stringify(DEFAULT_ROSTER));
+            }
+        } else {
+            roster = JSON.parse(JSON.stringify(DEFAULT_ROSTER));
+            saveState();
+        }
+
+        renderRoster();
+
+        // Automatically pull latest Google Sheets updates on page open if URLs are saved!
+        const boysUrl = document.getElementById("boysSheetUrl").value.trim();
+        const girlsUrl = document.getElementById("girlsSheetUrl").value.trim();
+        if (boysUrl) await syncGoogleSheet("Boys", true);
+        if (girlsUrl) await syncGoogleSheet("Girls", true);
+    }
+
+    function resetToDemoData() {
+        if (!confirm("Reset saved roster and clear saved Google Sheet links?")) return;
+        localStorage.removeItem(STORAGE_KEY);
+        document.getElementById("boysSheetUrl").value = "";
+        document.getElementById("girlsSheetUrl").value = "";
+        roster = JSON.parse(JSON.stringify(DEFAULT_ROSTER));
+        saveState();
+        renderRoster();
+    }
 
     function parseMarkToNumber(raw) {
         if (!raw) return null;
@@ -410,9 +490,7 @@
     function formatDisplayMark(evId, val) {
         if (val === null || val === undefined) return "--";
         const evObj = ALL_EVENTS.find(e => e.id === evId);
-        if (evObj && evObj.type === "field") {
-            return val.toFixed(2) + " ft";
-        }
+        if (evObj && evObj.type === "field") return val.toFixed(2) + " ft";
         if (val >= 60) {
             let mins = Math.floor(val / 60);
             let secs = (val % 60).toFixed(2).padStart(5, "0");
@@ -421,7 +499,91 @@
         return val.toFixed(2) + "s";
     }
 
-    // Helper: gets direct PR for an event, or falls back to open event time for relays
+    function parseCsvTextIntoRoster(csvText, gender) {
+        const lines = csvText.split(/\r?\n/).filter(l => l.trim() !== "");
+        if (lines.length < 2) return false;
+
+        const headers = lines[0].split(",").map(h => h.trim());
+        roster = roster.filter(a => a.gender !== gender);
+
+        for (let i = 1; i < lines.length; i++) {
+            const cols = lines[i].split(",").map(c => c.trim());
+            const athName = cols[0];
+            if (!athName) continue;
+
+            let prs = {};
+            for (let j = 1; j < headers.length; j++) {
+                const colHeader = headers[j];
+                const matchedEv = ALL_EVENTS.find(ev =>
+                    ev.id.toLowerCase() === colHeader.toLowerCase() ||
+                    ev.name.toLowerCase() === colHeader.toLowerCase()
+                );
+                if (matchedEv && cols[j]) {
+                    const val = parseMarkToNumber(cols[j]);
+                    if (val !== null) prs[matchedEv.id] = val;
+                }
+            }
+            roster.push({ name: athName, gender: gender, prs: prs, assigned: [] });
+        }
+        return true;
+    }
+
+    // LIVE GOOGLE SHEETS SYNC (NO CSV RE-DOWNLOAD REQUIRED)
+    async function syncGoogleSheet(gender, silent = false) {
+        const inputId = gender === "Boys" ? "boysSheetUrl" : "girlsSheetUrl";
+        let url = document.getElementById(inputId).value.trim();
+        if (!url) {
+            if (!silent) alert(`Paste a published ${gender} Google Sheet CSV link first.`);
+            return;
+        }
+
+        // Convert standard edit link to CSV export link automatically if a coach pastes the regular URL
+        if (url.includes("/edit") && !url.includes("output=csv")) {
+            url = url.replace(/\/edit.*$/, "/export?format=csv");
+        }
+
+        try {
+            // Cache-busting timestamp ensures Google Sheets returns brand-new PR edits immediately
+            const fetchUrl = url + (url.includes("?") ? "&" : "?") + "t=" + Date.now();
+            const res = await fetch(fetchUrl);
+            if (!res.ok) throw new Error("Could not reach Google Sheet");
+            const csvText = await res.text();
+
+            if (parseCsvTextIntoRoster(csvText, gender)) {
+                saveState();
+                renderRoster();
+                document.getElementById("lastSyncStatus").innerHTML =
+                    `<i class="fa-solid fa-rotate" style="color: var(--green);"></i> Synced ${gender} Google Sheet (${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})})`;
+                if (!silent) alert(`${gender} Google Sheet synced! Latest PRs loaded.`);
+            }
+        } catch (err) {
+            if (!silent) {
+                alert(`Could not auto-fetch ${gender} sheet. Make sure in Google Sheets you clicked: File > Share > Publish to web > CSV.`);
+            }
+        }
+    }
+
+    function handleCsvUpload(gender) {
+        const inputId = gender === "Boys" ? "boysCsvFile" : "girlsCsvFile";
+        const fileInput = document.getElementById(inputId);
+        if (!fileInput.files || fileInput.files.length === 0) {
+            alert(`Please select a ${gender} CSV file first.`);
+            return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            if (parseCsvTextIntoRoster(e.target.result, gender)) {
+                saveState();
+                renderRoster();
+                alert(`${gender} CSV uploaded & saved! You won't need to re-upload it on refresh.`);
+            } else {
+                alert("CSV file appears empty.");
+            }
+        };
+        reader.readAsText(fileInput.files[0]);
+    }
+
     function getAthleteMarkForEvent(ath, ev) {
         if (ath.prs[ev.id] !== undefined && ath.prs[ev.id] !== null) {
             return { mark: ath.prs[ev.id], isFallback: false };
@@ -440,14 +602,20 @@
         renderRoster();
     }
 
+    function removeAthlete(index) {
+        roster.splice(index, 1);
+        saveState();
+        renderRoster();
+    }
+
     function renderRoster() {
         const tbody = document.getElementById("rosterTableBody");
         const maxCap = parseInt(document.getElementById("maxEventsPerAthlete").value) || 4;
         tbody.innerHTML = "";
 
-        const filtered = roster.filter(a => currentFilter === "All" || a.gender === currentFilter);
+        roster.forEach((ath, realIndex) => {
+            if (currentFilter !== "All" && ath.gender !== currentFilter) return;
 
-        filtered.forEach(ath => {
             let prBadges = Object.entries(ath.prs)
                 .filter(([_, v]) => v !== null)
                 .map(([k, v]) => `<span class="pill pill-blue" style="margin:2px;">${k}: ${formatDisplayMark(k, v)}</span>`)
@@ -465,6 +633,11 @@
                     <td>${genderPill}</td>
                     <td>${prBadges || "No PRs entered"}</td>
                     <td><span class="pill ${loadClass}">${ath.assigned.length} / ${maxCap} Events</span></td>
+                    <td style="text-align: right;">
+                        <button class="btn btn-outline" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;" onclick="removeAthlete(${realIndex})" title="Remove athlete">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </td>
                 </tr>
             `;
         });
@@ -491,50 +664,8 @@
 
         document.getElementById("athName").value = "";
         document.getElementById("athMark").value = "";
+        saveState();
         renderRoster();
-    }
-
-    function handleCsvUpload(gender) {
-        const inputId = gender === "Boys" ? "boysCsvFile" : "girlsCsvFile";
-        const fileInput = document.getElementById(inputId);
-        if (!fileInput.files || fileInput.files.length === 0) {
-            alert(`Please select a ${gender} CSV file first.`);
-            return;
-        }
-
-        const file = fileInput.files[0];
-        const reader = new FileReader();
-        reader.onload = function(e) {
-            const lines = e.target.result.split(/\r?\n/).filter(l => l.trim() !== "");
-            if (lines.length < 2) return alert("CSV file appears empty.");
-
-            const headers = lines[0].split(",").map(h => h.trim());
-            roster = roster.filter(a => a.gender !== gender);
-
-            for (let i = 1; i < lines.length; i++) {
-                const cols = lines[i].split(",").map(c => c.trim());
-                const athName = cols[0];
-                if (!athName) continue;
-
-                let prs = {};
-                for (let j = 1; j < headers.length; j++) {
-                    const colHeader = headers[j];
-                    const matchedEv = ALL_EVENTS.find(ev =>
-                        ev.id.toLowerCase() === colHeader.toLowerCase() ||
-                        ev.name.toLowerCase() === colHeader.toLowerCase()
-                    );
-                    if (matchedEv && cols[j]) {
-                        const val = parseMarkToNumber(cols[j]);
-                        if (val !== null) prs[matchedEv.id] = val;
-                    }
-                }
-                roster.push({ name: athName, gender: gender, prs: prs, assigned: [] });
-            }
-
-            alert(`Successfully imported ${gender} CSV roster!`);
-            renderRoster();
-        };
-        reader.readAsText(file);
     }
 
     function downloadTemplate(gender) {
@@ -559,6 +690,7 @@
 
         renderDivisionLineup("Girls", "girlsLineupResults", maxEventsPerPerson, maxEntriesPerEvent);
         renderDivisionLineup("Boys", "boysLineupResults", maxEventsPerPerson, maxEntriesPerEvent);
+        saveState();
         renderRoster();
     }
 
@@ -572,7 +704,6 @@
             const isRelay = ev.type === "relay";
             const slotsNeeded = isRelay ? 4 : maxEntriesPerEvent;
 
-            // Gather eligible athletes under their event cap who have a direct PR or relay fallback PR
             let candidates = [];
             roster.forEach(a => {
                 if (a.gender === gender && a.assigned.length < maxEventsPerPerson) {
@@ -583,7 +714,6 @@
                 }
             });
 
-            // Sort best first: Field = highest distance/height; Track/Relay = lowest time
             candidates.sort((a, b) => {
                 return ev.type === "field" ? b.mark - a.mark : a.mark - b.mark;
             });
@@ -592,7 +722,6 @@
             let filledCount = 0;
 
             if (isRelay && candidates.length < 4) {
-                // Enforce strict 4-runner rule: don't burn event slots on a partial relay
                 rowsHtml = `<div class="event-entry-row" style="color: var(--orange); font-weight: 500;">
                     <i class="fa-solid fa-triangle-exclamation"></i> Needs 4 eligible runners (only ${candidates.length} available under event limit)
                 </div>`;
@@ -618,7 +747,6 @@
                 }
             }
 
-            // Show total projected relay time in the header when all 4 legs are filled
             let relayTotalBadge = "";
             if (isRelay && filledCount === 4) {
                 const totalSeconds = candidates.slice(0, 4).reduce((sum, item) => sum + item.mark, 0);
@@ -640,8 +768,8 @@
         });
     }
 
-    // Initial render
-    renderRoster();
+    // Boot up & restore saved roster
+    loadState();
 </script>
 
 </body>
