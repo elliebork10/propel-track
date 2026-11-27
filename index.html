@@ -351,10 +351,10 @@
         { id: "100H",  name: "100-Meter Hurdles",      type: "track", gender: "Girls" },
         { id: "110H",  name: "110-Meter Hurdles",      type: "track", gender: "Boys" },
         { id: "300H",  name: "300-Meter Hurdles",      type: "track", gender: "Both" },
-        { id: "4x100", name: "4x100-Meter Relay",      type: "relay", gender: "Both" },
-        { id: "4x200", name: "4x200-Meter Relay",      type: "relay", gender: "Both" },
-        { id: "4x400", name: "4x400-Meter Relay",      type: "relay", gender: "Both" },
-        { id: "4x800", name: "4x800-Meter Relay",      type: "relay", gender: "Both" },
+        { id: "4x100", name: "4x100-Meter Relay",      type: "relay", gender: "Both", fallback: "100m" },
+        { id: "4x200", name: "4x200-Meter Relay",      type: "relay", gender: "Both", fallback: "200m" },
+        { id: "4x400", name: "4x400-Meter Relay",      type: "relay", gender: "Both", fallback: "400m" },
+        { id: "4x800", name: "4x800-Meter Relay",      type: "relay", gender: "Both", fallback: "800m" },
         { id: "HJ",    name: "High Jump",              type: "field", gender: "Both" },
         { id: "LJ",    name: "Long Jump",              type: "field", gender: "Both" },
         { id: "TJ",    name: "Triple Jump",            type: "field", gender: "Both" },
@@ -372,23 +372,29 @@
         eventSelect.appendChild(opt);
     });
 
-    // Starter Sample Data (Boys & Girls)
+    // Starter Sample Data (Boys & Girls - enough runners to fill 4-person relays)
     let roster = [
         { name: "Marcus Vance",   gender: "Boys",  prs: { "100m": 11.15, "200m": 22.30, "400m": 50.10, "4x100": 10.90, "4x400": 49.80, "LJ": 21.25 }, assigned: [] },
         { name: "Devon Brooks",   gender: "Boys",  prs: { "100m": 11.02, "200m": 22.05, "110H": 14.85, "300H": 39.90, "4x100": 10.80, "HJ": 6.17 }, assigned: [] },
-        { name: "Tyler Reed",     gender: "Boys",  prs: { "800m": 118.4, "1600m": 264.2, "3200m": 580.0, "4x800": 117.5 }, assigned: [] },
+        { name: "Tyler Reed",     gender: "Boys",  prs: { "400m": 52.10, "800m": 118.4, "1600m": 264.2, "3200m": 580.0, "4x800": 117.5 }, assigned: [] },
         { name: "Jordan Blake",   gender: "Boys",  prs: { "100m": 11.25, "200m": 22.60, "400m": 51.40, "4x100": 11.05, "4x200": 22.40, "TJ": 43.5 }, assigned: [] },
+        { name: "Noah Grant",     gender: "Boys",  prs: { "100m": 11.45, "200m": 23.10, "400m": 52.80, "800m": 122.0 }, assigned: [] },
+        { name: "Ethan Cole",     gender: "Boys",  prs: { "800m": 120.5, "1600m": 270.1, "3200m": 595.0 }, assigned: [] },
+        { name: "Liam Hayes",     gender: "Boys",  prs: { "800m": 124.0, "1600m": 278.0 }, assigned: [] },
         { name: "Caleb Stone",    gender: "Boys",  prs: { "SP": 48.5, "DISC": 142.0, "PV": 13.5 }, assigned: [] },
+
         { name: "Sarah Jenkins",  gender: "Girls", prs: { "100m": 12.10, "200m": 24.80, "100H": 14.90, "300H": 44.50, "4x100": 11.95, "LJ": 18.2 }, assigned: [] },
         { name: "Elena Rostova",  gender: "Girls", prs: { "400m": 57.20, "800m": 136.5, "1600m": 308.0, "4x400": 56.80, "4x800": 135.0 }, assigned: [] },
-        { name: "Maya Lin",       gender: "Girls", prs: { "100m": 12.35, "200m": 25.10, "4x100": 12.15, "4x200": 24.90, "HJ": 5.33, "TJ": 37.8 }, assigned: [] },
-        { name: "Chloe Davis",    gender: "Girls", prs: { "1600m": 315.4, "3200m": 675.0, "800m": 140.2, "4x800": 139.0 }, assigned: [] },
+        { name: "Maya Lin",       gender: "Girls", prs: { "100m": 12.35, "200m": 25.10, "400m": 59.40, "4x100": 12.15, "4x200": 24.90, "HJ": 5.33, "TJ": 37.8 }, assigned: [] },
+        { name: "Chloe Davis",    gender: "Girls", prs: { "100m": 12.60, "200m": 25.80, "800m": 140.2, "1600m": 315.4, "3200m": 675.0, "4x800": 139.0 }, assigned: [] },
+        { name: "Aria Patel",     gender: "Girls", prs: { "100m": 12.75, "200m": 26.10, "400m": 60.50 }, assigned: [] },
+        { name: "Nora Kim",       gender: "Girls", prs: { "400m": 61.20, "800m": 143.0, "1600m": 322.0 }, assigned: [] },
+        { name: "Grace Miller",   gender: "Girls", prs: { "800m": 145.5, "1600m": 330.0, "3200m": 700.0 }, assigned: [] },
         { name: "Zoe Carter",     gender: "Girls", prs: { "SP": 38.2, "DISC": 118.5, "PV": 11.0 }, assigned: [] }
     ];
 
     let currentFilter = "All";
 
-    // Parse time/distance strings (e.g. "4:24.2" -> 264.2 seconds, "11.20" -> 11.20)
     function parseMarkToNumber(raw) {
         if (!raw) return null;
         let str = String(raw).trim();
@@ -401,7 +407,6 @@
         return isNaN(num) ? null : num;
     }
 
-    // Format numbers back to readable track times or field distances
     function formatDisplayMark(evId, val) {
         if (val === null || val === undefined) return "--";
         const evObj = ALL_EVENTS.find(e => e.id === evId);
@@ -414,6 +419,17 @@
             return `${mins}:${secs}`;
         }
         return val.toFixed(2) + "s";
+    }
+
+    // Helper: gets direct PR for an event, or falls back to open event time for relays
+    function getAthleteMarkForEvent(ath, ev) {
+        if (ath.prs[ev.id] !== undefined && ath.prs[ev.id] !== null) {
+            return { mark: ath.prs[ev.id], isFallback: false };
+        }
+        if (ev.type === "relay" && ev.fallback && ath.prs[ev.fallback] !== undefined && ath.prs[ev.fallback] !== null) {
+            return { mark: ath.prs[ev.fallback], isFallback: true };
+        }
+        return null;
     }
 
     function setRosterFilter(gender) {
@@ -478,7 +494,6 @@
         renderRoster();
     }
 
-    // CSV UPLOAD HANDLER (SEPARATE FOR BOYS AND GIRLS)
     function handleCsvUpload(gender) {
         const inputId = gender === "Boys" ? "boysCsvFile" : "girlsCsvFile";
         const fileInput = document.getElementById(inputId);
@@ -494,7 +509,6 @@
             if (lines.length < 2) return alert("CSV file appears empty.");
 
             const headers = lines[0].split(",").map(h => h.trim());
-            // Remove previous athletes of this gender so re-uploading replaces cleanly
             roster = roster.filter(a => a.gender !== gender);
 
             for (let i = 1; i < lines.length; i++) {
@@ -505,7 +519,6 @@
                 let prs = {};
                 for (let j = 1; j < headers.length; j++) {
                     const colHeader = headers[j];
-                    // Match header to event ID
                     const matchedEv = ALL_EVENTS.find(ev =>
                         ev.id.toLowerCase() === colHeader.toLowerCase() ||
                         ev.name.toLowerCase() === colHeader.toLowerCase()
@@ -524,7 +537,6 @@
         reader.readAsText(file);
     }
 
-    // DOWNLOAD SAMPLE CSV TEMPLATE FOR COACHES
     function downloadTemplate(gender) {
         const headers = ["Name", ...ALL_EVENTS.map(e => e.id)].join(",");
         const sampleRow = gender === "Boys"
@@ -539,12 +551,10 @@
         a.click();
     }
 
-    // MULTI-ENTRY GREEDY LINEUP ENGINE (SORTED BY EVENT & GENDER)
     function generateFullLineup() {
         const maxEventsPerPerson = parseInt(document.getElementById("maxEventsPerAthlete").value) || 4;
         const maxEntriesPerEvent = parseInt(document.getElementById("maxEntriesPerEvent").value) || 3;
 
-        // Reset current assignments
         roster.forEach(a => a.assigned = []);
 
         renderDivisionLineup("Girls", "girlsLineupResults", maxEventsPerPerson, maxEntriesPerEvent);
@@ -556,55 +566,73 @@
         const container = document.getElementById(containerId);
         container.innerHTML = "";
 
-        // Filter events applicable to this gender
         const divisionEvents = ALL_EVENTS.filter(ev => ev.gender === "Both" || ev.gender === gender);
 
         divisionEvents.forEach(ev => {
-            // Relays need 4 legs; individual events fill up to maxEntriesPerEvent
-            const slotsNeeded = ev.type === "relay" ? 4 : maxEntriesPerEvent;
+            const isRelay = ev.type === "relay";
+            const slotsNeeded = isRelay ? 4 : maxEntriesPerEvent;
 
-            // Find all athletes of this gender who have a PR in this event AND are under their personal event cap
-            let candidates = roster.filter(a =>
-                a.gender === gender &&
-                a.prs[ev.id] !== undefined &&
-                a.prs[ev.id] !== null &&
-                a.assigned.length < maxEventsPerPerson
-            );
-
-            // Sort best first: Field events = highest mark wins; Track/Relays = lowest time wins
-            candidates.sort((a, b) => {
-                return ev.type === "field"
-                    ? b.prs[ev.id] - a.prs[ev.id]
-                    : a.prs[ev.id] - b.prs[ev.id];
+            // Gather eligible athletes under their event cap who have a direct PR or relay fallback PR
+            let candidates = [];
+            roster.forEach(a => {
+                if (a.gender === gender && a.assigned.length < maxEventsPerPerson) {
+                    const markInfo = getAthleteMarkForEvent(a, ev);
+                    if (markInfo !== null) {
+                        candidates.push({ athlete: a, mark: markInfo.mark, isFallback: markInfo.isFallback });
+                    }
+                }
             });
 
-            // Pick top available athletes up to slotsNeeded
-            const selected = candidates.slice(0, slotsNeeded);
-            selected.forEach(ath => ath.assigned.push(ev.id));
+            // Sort best first: Field = highest distance/height; Track/Relay = lowest time
+            candidates.sort((a, b) => {
+                return ev.type === "field" ? b.mark - a.mark : a.mark - b.mark;
+            });
 
-            // Render event card
             let rowsHtml = "";
-            if (selected.length === 0) {
-                rowsHtml = `<div class="event-entry-row" style="color: var(--text-muted); font-style: italic;">No eligible athletes remaining under event limit</div>`;
+            let filledCount = 0;
+
+            if (isRelay && candidates.length < 4) {
+                // Enforce strict 4-runner rule: don't burn event slots on a partial relay
+                rowsHtml = `<div class="event-entry-row" style="color: var(--orange); font-weight: 500;">
+                    <i class="fa-solid fa-triangle-exclamation"></i> Needs 4 eligible runners (only ${candidates.length} available under event limit)
+                </div>`;
             } else {
-                selected.forEach((ath, idx) => {
-                    const label = ev.type === "relay" ? `Leg ${idx + 1}` : `Entry #${idx + 1}`;
-                    rowsHtml += `
-                        <div class="event-entry-row">
-                            <span><strong>${label}:</strong> ${ath.name} <span style="color:var(--text-muted); font-size:0.75rem;">(${ath.assigned.length}/${maxEventsPerPerson} events)</span></span>
-                            <span style="font-weight: 700; color: var(--navy);">${formatDisplayMark(ev.id, ath.prs[ev.id])}</span>
-                        </div>
-                    `;
-                });
+                const selected = candidates.slice(0, slotsNeeded);
+                filledCount = selected.length;
+
+                if (selected.length === 0) {
+                    rowsHtml = `<div class="event-entry-row" style="color: var(--text-muted); font-style: italic;">No eligible athletes remaining under event limit</div>`;
+                } else {
+                    selected.forEach((item, idx) => {
+                        item.athlete.assigned.push(ev.id);
+                        const label = isRelay ? `Leg ${idx + 1}` : `Entry #${idx + 1}`;
+                        const fallbackTag = item.isFallback ? ` <span style="color:var(--text-muted); font-size:0.72rem;">(${ev.fallback} PR)</span>` : "";
+
+                        rowsHtml += `
+                            <div class="event-entry-row">
+                                <span><strong>${label}:</strong> ${item.athlete.name}${fallbackTag} <span style="color:var(--text-muted); font-size:0.75rem;">(${item.athlete.assigned.length}/${maxEventsPerPerson} events)</span></span>
+                                <span style="font-weight: 700; color: var(--navy);">${formatDisplayMark(ev.id, item.mark)}</span>
+                            </div>
+                        `;
+                    });
+                }
             }
 
-            const statusBadge = `<span class="pill ${selected.length > 0 ? 'pill-green' : 'pill-orange'}">${selected.length} / ${slotsNeeded} Filled</span>`;
+            // Show total projected relay time in the header when all 4 legs are filled
+            let relayTotalBadge = "";
+            if (isRelay && filledCount === 4) {
+                const totalSeconds = candidates.slice(0, 4).reduce((sum, item) => sum + item.mark, 0);
+                relayTotalBadge = `<span class="pill pill-blue" style="margin-right: 0.4rem;">Proj: ${formatDisplayMark(ev.id, totalSeconds)}</span>`;
+            }
+
+            const badgeColor = (isRelay && filledCount < 4) || filledCount === 0 ? "pill-orange" : "pill-green";
+            const statusBadge = `${relayTotalBadge}<span class="pill ${badgeColor}">${filledCount} / ${slotsNeeded} Filled</span>`;
 
             container.innerHTML += `
                 <div class="event-block">
                     <div class="event-block-header">
                         <span>${ev.name}</span>
-                        ${statusBadge}
+                        <div>${statusBadge}</div>
                     </div>
                     ${rowsHtml}
                 </div>
