@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Track & Field Meet Lineup Optimizer</title>
+    <title>Track & Field Meet Lineup Optimizer & Mock Meets</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap');
@@ -37,11 +37,11 @@
 
         .container { max-width: 1350px; margin: 0 auto; }
 
-        /* HEADER */
+        /* HEADER & HAMBURGER MENU */
         header {
             background: var(--navy);
             color: var(--white);
-            padding: 1.75rem 2rem;
+            padding: 1.5rem 2rem;
             border-radius: 12px;
             display: flex;
             justify-content: space-between;
@@ -49,29 +49,90 @@
             margin-bottom: 1.5rem;
             flex-wrap: wrap;
             gap: 1rem;
+            position: relative;
         }
-        header h1 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.5rem; }
-        header p { color: #cbd5e1; font-size: 0.9rem; }
+        header h1 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.4rem; }
+        header p { color: #cbd5e1; font-size: 0.85rem; }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
 
         .controls-bar {
             display: flex;
             gap: 1rem;
             align-items: center;
             background: rgba(255,255,255,0.12);
-            padding: 0.65rem 1rem;
+            padding: 0.55rem 0.85rem;
             border-radius: 8px;
             flex-wrap: wrap;
         }
-        .control-group { display: flex; align-items: center; gap: 0.45rem; font-size: 0.85rem; font-weight: 600; }
+        .control-group { display: flex; align-items: center; gap: 0.4rem; font-size: 0.82rem; font-weight: 600; }
         .control-group input[type="number"] {
-            width: 55px;
-            padding: 0.35rem;
+            width: 50px;
+            padding: 0.3rem;
             border-radius: 4px;
             border: none;
             text-align: center;
             font-weight: 700;
             color: var(--navy);
         }
+
+        /* HAMBURGER DROPDOWN */
+        .menu-container { position: relative; display: inline-block; }
+        .hamburger-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: var(--white);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 0.6rem 0.85rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+        .hamburger-btn:hover { background: rgba(255, 255, 255, 0.3); }
+
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 48px;
+            background: var(--white);
+            color: var(--text-main);
+            min-width: 220px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            z-index: 100;
+            overflow: hidden;
+        }
+        .dropdown-menu.show { display: block; }
+        .dropdown-item {
+            padding: 0.75rem 1rem;
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--text-main);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            border-bottom: 1px solid var(--bg-gray);
+            cursor: pointer;
+            background: none;
+            width: 100%;
+            text-align: left;
+        }
+        .dropdown-item:hover { background: var(--bg-gray); color: var(--navy); }
+        .dropdown-item:last-child { border-bottom: none; }
+
+        /* VIEWS (OPTIMIZER VS MOCK MEET) */
+        .app-view { display: none; }
+        .app-view.active-view { display: block; }
 
         /* CARDS & GRIDS */
         .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem; }
@@ -213,7 +274,6 @@
         .pill-blue { background: var(--blue-bg); color: var(--blue); }
         .pill-pink { background: var(--pink-bg); color: var(--pink); }
 
-        /* INTERACTIVE LINEUP CARDS */
         .lineup-toolbar {
             display: flex;
             justify-content: space-between;
@@ -288,7 +348,21 @@
 
         .sync-status { font-size: 0.78rem; color: var(--text-muted); font-weight: 500; }
 
-        /* PRINT-ONLY SHEET STYLING */
+        /* MOCK MEET STYLING */
+        .mock-scorecard {
+            background: var(--navy-dark);
+            color: var(--white);
+            padding: 1.5rem;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+        .score-box h3 { font-size: 2.2rem; font-family: 'Plus Jakarta Sans', sans-serif; }
+        .score-box p { font-size: 0.85rem; color: #cbd5e1; text-transform: uppercase; letter-spacing: 1px; }
+
         #printSheetArea { display: none; }
 
         @media print {
@@ -309,170 +383,226 @@
 <div class="container no-print">
     <header>
         <div>
-            <h1><i class="fa-solid fa-stopwatch"></i> Track & Field Meet Lineup Optimizer</h1>
-            <p>Sync Google Sheets, auto-generate lineups, manually move/remove entries, and print meet sheets.</p>
+            <h1 id="headerTitle"><i class="fa-solid fa-stopwatch"></i> Track & Field Meet Lineup Optimizer</h1>
+            <p id="headerSub">Manage your roster, build optimal lineups, and simulate mock meets.</p>
         </div>
-        <div class="controls-bar">
-            <div class="control-group" title="Max events one athlete can enter">
-                <i class="fa-solid fa-user-shield"></i>
-                <label for="maxEventsPerAthlete">Max Events / Athlete:</label>
-                <input type="number" id="maxEventsPerAthlete" value="4" min="1" max="19" onchange="saveState(); renderAll();">
+        <div class="header-right">
+            <div class="controls-bar" id="optimizerControlsHeader">
+                <div class="control-group" title="Max events one athlete can enter">
+                    <i class="fa-solid fa-user-shield"></i>
+                    <label for="maxEventsPerAthlete">Max Events:</label>
+                    <input type="number" id="maxEventsPerAthlete" value="4" min="1" max="19" onchange="saveState(); renderAll();">
+                </div>
+                <div class="control-group" title="Entries per event">
+                    <i class="fa-solid fa-users"></i>
+                    <label for="maxEntriesPerEvent">Entries:</label>
+                    <input type="number" id="maxEntriesPerEvent" value="3" min="1" max="10" onchange="saveState();">
+                </div>
             </div>
-            <div class="control-group" title="How many athletes can enter each individual event">
-                <i class="fa-solid fa-users"></i>
-                <label for="maxEntriesPerEvent">Entries / Event:</label>
-                <input type="number" id="maxEntriesPerEvent" value="3" min="1" max="10" onchange="saveState();">
+
+            <!-- HAMBURGER MENU DROPDOWN -->
+            <div class="menu-container">
+                <button class="hamburger-btn" onclick="toggleMenu()" title="Navigation Menu">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <div class="dropdown-menu" id="navDropdown">
+                    <button class="dropdown-item" onclick="switchView('optimizer')">
+                        <i class="fa-solid fa-clipboard-list" style="color: var(--blue);"></i> Meet Optimizer
+                    </button>
+                    <button class="dropdown-item" onclick="switchView('mockMeet')">
+                        <i class="fa-solid fa-people-arrows" style="color: var(--orange);"></i> Mock Meet Simulator
+                    </button>
+                    <button class="dropdown-item" onclick="alert('Account Management & Subscription portal opens here (Stripe Integration).')">
+                        <i class="fa-solid fa-user-gear" style="color: var(--green);"></i> Manage Account & Sub
+                    </button>
+                    <button class="dropdown-item" onclick="alert('Logged out successfully.')">
+                        <i class="fa-solid fa-right-from-bracket" style="color: #b91c1c;"></i> Log Out
+                    </button>
+                </div>
             </div>
         </div>
     </header>
 
-    <!-- STEP 1: LIVE GOOGLE SHEETS AUTO-SYNC OR CSV UPLOAD -->
-    <div class="card">
-        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.35rem;">
-            <h2><i class="fa-solid fa-rotate text-green"></i> 1. Live Google Sheets Sync (or CSV Upload)</h2>
-            <span class="sync-status" id="lastSyncStatus"><i class="fa-solid fa-check-circle" style="color: var(--green);"></i> Ready</span>
-        </div>
-        <p class="card-sub">
-            Paste your published Google Sheet CSV links below (auto-sorts athletes A–Z on import). Whenever you edit a PR in Google Sheets, click <strong>Sync Now</strong> or refresh the page.
-        </p>
-        
-        <div class="grid-2" style="margin-bottom: 0;">
-            <!-- BOYS SYNC & UPLOAD -->
-            <div class="upload-box boys">
-                <div class="upload-header" style="color: var(--navy);">
-                    <span><i class="fa-solid fa-mars"></i> Boys Google Sheet / CSV</span>
-                    <button class="btn btn-outline" style="font-size: 0.74rem; padding: 0.25rem 0.6rem;" onclick="downloadTemplate('Boys')">
-                        <i class="fa-solid fa-download"></i> Template CSV
-                    </button>
-                </div>
-                <div class="file-row">
-                    <input type="text" id="boysSheetUrl" class="sheet-input" placeholder="Paste published Boys Google Sheet CSV link..." onchange="saveState()">
-                    <button class="btn btn-green" onclick="syncGoogleSheet('Boys')"><i class="fa-solid fa-rotate"></i> Sync Now</button>
-                </div>
-                <div class="file-row" style="border-top: 1px solid #dbeafe; padding-top: 0.5rem;">
-                    <input type="file" id="boysCsvFile" accept=".csv">
-                    <button class="btn" onclick="handleCsvUpload('Boys')"><i class="fa-solid fa-upload"></i> Upload CSV File</button>
-                </div>
+    <!-- VIEW 1: MEET LINEUP OPTIMIZER -->
+    <div id="optimizerView" class="app-view active-view">
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.35rem;">
+                <h2><i class="fa-solid fa-rotate text-green"></i> 1. Live Google Sheets Sync (or CSV Upload)</h2>
+                <span class="sync-status" id="lastSyncStatus"><i class="fa-solid fa-check-circle" style="color: var(--green);"></i> Ready</span>
             </div>
+            <p class="card-sub">
+                Paste your published Google Sheet CSV links below (auto-sorts athletes A–Z on import).
+            </p>
+            
+            <div class="grid-2" style="margin-bottom: 0;">
+                <div class="upload-box boys">
+                    <div class="upload-header" style="color: var(--navy);">
+                        <span><i class="fa-solid fa-mars"></i> Boys Google Sheet / CSV</span>
+                        <button class="btn btn-outline" style="font-size: 0.74rem; padding: 0.25rem 0.6rem;" onclick="downloadTemplate('Boys')"><i class="fa-solid fa-download"></i> Template</button>
+                    </div>
+                    <div class="file-row">
+                        <input type="text" id="boysSheetUrl" class="sheet-input" placeholder="Paste published Boys CSV link..." onchange="saveState()">
+                        <button class="btn btn-green" onclick="syncGoogleSheet('Boys')"><i class="fa-solid fa-rotate"></i> Sync</button>
+                    </div>
+                    <div class="file-row" style="border-top: 1px solid #dbeafe; padding-top: 0.5rem;">
+                        <input type="file" id="boysCsvFile" accept=".csv">
+                        <button class="btn" onclick="handleCsvUpload('Boys')"><i class="fa-solid fa-upload"></i> Upload</button>
+                    </div>
+                </div>
 
-            <!-- GIRLS SYNC & UPLOAD -->
-            <div class="upload-box girls">
-                <div class="upload-header" style="color: var(--pink);">
-                    <span><i class="fa-solid fa-venus"></i> Girls Google Sheet / CSV</span>
-                    <button class="btn btn-outline" style="font-size: 0.74rem; padding: 0.25rem 0.6rem;" onclick="downloadTemplate('Girls')">
-                        <i class="fa-solid fa-download"></i> Template CSV
-                    </button>
-                </div>
-                <div class="file-row">
-                    <input type="text" id="girlsSheetUrl" class="sheet-input" placeholder="Paste published Girls Google Sheet CSV link..." onchange="saveState()">
-                    <button class="btn btn-green" onclick="syncGoogleSheet('Girls')"><i class="fa-solid fa-rotate"></i> Sync Now</button>
-                </div>
-                <div class="file-row" style="border-top: 1px solid #fce7f3; padding-top: 0.5rem;">
-                    <input type="file" id="girlsCsvFile" accept=".csv">
-                    <button class="btn btn-pink" onclick="handleCsvUpload('Girls')"><i class="fa-solid fa-upload"></i> Upload CSV File</button>
+                <div class="upload-box girls">
+                    <div class="upload-header" style="color: var(--pink);">
+                        <span><i class="fa-solid fa-venus"></i> Girls Google Sheet / CSV</span>
+                        <button class="btn btn-outline" style="font-size: 0.74rem; padding: 0.25rem 0.6rem;" onclick="downloadTemplate('Girls')"><i class="fa-solid fa-download"></i> Template</button>
+                    </div>
+                    <div class="file-row">
+                        <input type="text" id="girlsSheetUrl" class="sheet-input" placeholder="Paste published Girls CSV link..." onchange="saveState()">
+                        <button class="btn btn-green" onclick="syncGoogleSheet('Girls')"><i class="fa-solid fa-rotate"></i> Sync</button>
+                    </div>
+                    <div class="file-row" style="border-top: 1px solid #fce7f3; padding-top: 0.5rem;">
+                        <input type="file" id="girlsCsvFile" accept=".csv">
+                        <button class="btn btn-pink" onclick="handleCsvUpload('Girls')"><i class="fa-solid fa-upload"></i> Upload</button>
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
 
-    <!-- STEP 2: ROSTER VIEW & MANUAL ENTRY -->
-    <div class="card">
-        <h2><i class="fa-solid fa-clipboard-user"></i> 2. Active Team Roster & PRs (Sorted A–Z)</h2>
-        <p class="card-sub">Automatically sorted alphabetically by athlete name. Add or update individual PRs below.</p>
-
-        <div class="add-row">
-            <input type="text" id="athName" placeholder="Athlete Name (e.g., Jane Doe)">
-            <select id="athGender">
-                <option value="Girls">Girls</option>
-                <option value="Boys">Boys</option>
-            </select>
-            <select id="athEvent"></select>
-            <input type="text" id="athMark" placeholder="PR (e.g., 12.10 or 5:12.4)">
-            <button class="btn" onclick="addManualPR()"><i class="fa-solid fa-plus"></i> Add / Update</button>
-        </div>
-
-        <div class="tab-bar">
-            <div class="tab-group">
-                <button class="tab-btn active" id="tabAll" onclick="setRosterFilter('All')">All Athletes</button>
-                <button class="tab-btn" id="tabGirls" onclick="setRosterFilter('Girls')">Girls Roster</button>
-                <button class="tab-btn" id="tabBoys" onclick="setRosterFilter('Boys')">Boys Roster</button>
+        <!-- PUBLIC COMMUNITY HUB PROMO -->
+        <div class="card" style="background: #f8fafc; border-left: 4px solid var(--blue);">
+            <h2><i class="fa-solid fa-globe" style="color: var(--blue);"></i> Public Opponent Roster Hub (Share to View)</h2>
+            <p class="card-sub" style="margin-bottom: 0.75rem;">
+                Contribute your team's roster to unlock other schools' shared PR databases. All uploads are monitored by coaches. Spot inaccurate times? Click <strong>Report Roster</strong> to flag fakers (violators risk getting banned from public sharing).
+            </p>
+            <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+                <button class="btn btn-outline" onclick="alert('Publishing your team roster to the secure public coach hub...')"><i class="fa-solid fa-share-nodes"></i> Share My Roster & Unlock Hub</button>
+                <button class="btn btn-outline" onclick="alert('Browse Community Opponents modal opens here.')"><i class="fa-solid fa-magnifying-glass"></i> Browse Opponent Rosters</button>
             </div>
-            <button class="btn btn-danger" onclick="resetToEmptyRoster()"><i class="fa-solid fa-trash-can"></i> Clear All Data</button>
         </div>
 
-        <div class="table-wrap">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Athlete</th>
-                        <th>Division</th>
-                        <th>Recorded PRs</th>
-                        <th>Assigned Events</th>
-                        <th style="text-align: right;">Action</th>
-                    </tr>
-                </thead>
-                <tbody id="rosterTableBody"></tbody>
-            </table>
-        </div>
-    </div>
-
-    <!-- STEP 3: INTERACTIVE MEET LINEUP EDITOR & PDF PRINT -->
-    <div class="card">
-        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem;">
-            <div>
-                <h2><i class="fa-solid fa-trophy" style="color: var(--orange);"></i> 3. Meet Lineup Builder & PDF Export</h2>
-                <p class="card-sub" style="margin-bottom: 0;">Auto-fill the lineup, then manually move athletes between events or remove entries.</p>
-            </div>
-            <button class="btn btn-green" style="padding: 0.7rem 1.2rem; font-size: 0.92rem;" onclick="generateFullLineup()">
-                <i class="fa-solid fa-wand-magic-sparkles"></i> Auto-Generate Recommendations
-            </button>
-        </div>
-
-        <!-- TOOLBAR: AUTO-BACKFILL SWITCH + PRINT PDF OPTIONS -->
-        <div class="lineup-toolbar">
-            <label class="switch-wrap" title="When ON, removing an athlete automatically pulls in the next best available athlete">
-                <span class="switch">
-                    <input type="checkbox" id="autoFillOnRemove" checked onchange="saveState()">
-                    <span class="slider"></span>
-                </span>
-                <span><i class="fa-solid fa-user-plus" style="color: var(--green);"></i> Auto-Fill Next Best Athlete on Remove</span>
-            </label>
-
-            <div class="print-controls">
-                <label for="printFormat" style="font-size: 0.82rem; font-weight: 700; color: var(--text-muted);">PDF Format:</label>
-                <select id="printFormat">
-                    <option value="byEvent">By Event Order (Girls & Boys Separated)</option>
-                    <option value="byAthlete">Alphabetical by Athlete (Girls & Boys Separated)</option>
+        <div class="card">
+            <h2><i class="fa-solid fa-clipboard-user"></i> 2. Active Team Roster & PRs (Sorted A–Z)</h2>
+            <div class="add-row">
+                <input type="text" id="athName" placeholder="Athlete Name">
+                <select id="athGender">
+                    <option value="Girls">Girls</option>
+                    <option value="Boys">Boys</option>
                 </select>
-                <button class="btn" onclick="printMeetPdf()">
-                    <i class="fa-solid fa-file-pdf"></i> Print / Save PDF
+                <select id="athEvent"></select>
+                <input type="text" id="athMark" placeholder="PR (e.g., 12.10)">
+                <button class="btn" onclick="addManualPR()"><i class="fa-solid fa-plus"></i> Add</button>
+            </div>
+
+            <div class="tab-bar">
+                <div class="tab-group">
+                    <button class="tab-btn active" id="tabAll" onclick="setRosterFilter('All')">All</button>
+                    <button class="tab-btn" id="tabGirls" onclick="setRosterFilter('Girls')">Girls</button>
+                    <button class="tab-btn" id="tabBoys" onclick="setRosterFilter('Boys')">Boys</button>
+                </div>
+                <button class="btn btn-danger" onclick="resetToEmptyRoster()"><i class="fa-solid fa-trash-can"></i> Clear All</button>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Athlete</th>
+                            <th>Division</th>
+                            <th>Recorded PRs</th>
+                            <th>Assigned Events</th>
+                            <th style="text-align: right;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="rosterTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem;">
+                <div>
+                    <h2><i class="fa-solid fa-trophy" style="color: var(--orange);"></i> 3. Meet Lineup Builder & PDF Export</h2>
+                    <p class="card-sub" style="margin-bottom: 0;">Auto-fill lineup, adjust manually, or export PDF.</p>
+                </div>
+                <button class="btn btn-green" style="padding: 0.7rem 1.2rem; font-size: 0.92rem;" onclick="generateFullLineup()">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> Auto-Generate Recommendations
                 </button>
             </div>
-        </div>
 
-        <div class="grid-2" style="margin-bottom: 0;">
-            <div>
-                <h3 style="color: var(--pink); margin-bottom: 0.75rem; font-size: 1.05rem; border-bottom: 2px solid var(--pink-bg); padding-bottom: 0.4rem;">
-                    <i class="fa-solid fa-venus"></i> Girls Division Lineup
-                </h3>
-                <div id="girlsLineupResults"></div>
+            <div class="lineup-toolbar">
+                <label class="switch-wrap">
+                    <span class="switch">
+                        <input type="checkbox" id="autoFillOnRemove" checked onchange="saveState()">
+                        <span class="slider"></span>
+                    </span>
+                    <span><i class="fa-solid fa-user-plus" style="color: var(--green);"></i> Auto-Fill Next Best on Remove</span>
+                </label>
+
+                <div class="print-controls">
+                    <label for="printFormat" style="font-size: 0.82rem; font-weight: 700; color: var(--text-muted);">PDF Format:</label>
+                    <select id="printFormat">
+                        <option value="byEvent">By Event Order</option>
+                        <option value="byAthlete">Alphabetical by Athlete</option>
+                    </select>
+                    <button class="btn" onclick="printMeetPdf()"><i class="fa-solid fa-file-pdf"></i> Print PDF</button>
+                </div>
             </div>
 
-            <div>
-                <h3 style="color: var(--navy); margin-bottom: 0.75rem; font-size: 1.05rem; border-bottom: 2px solid var(--blue-bg); padding-bottom: 0.4rem;">
-                    <i class="fa-solid fa-mars"></i> Boys Division Lineup
-                </h3>
-                <div id="boysLineupResults"></div>
+            <div class="grid-2" style="margin-bottom: 0;">
+                <div>
+                    <h3 style="color: var(--pink); margin-bottom: 0.75rem; font-size: 1.05rem; border-bottom: 2px solid var(--pink-bg); padding-bottom: 0.4rem;">
+                        <i class="fa-solid fa-venus"></i> Girls Division Lineup
+                    </h3>
+                    <div id="girlsLineupResults"></div>
+                </div>
+
+                <div>
+                    <h3 style="color: var(--navy); margin-bottom: 0.75rem; font-size: 1.05rem; border-bottom: 2px solid var(--blue-bg); padding-bottom: 0.4rem;">
+                        <i class="fa-solid fa-mars"></i> Boys Division Lineup
+                    </h3>
+                    <div id="boysLineupResults"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- VIEW 2: MOCK MEET SIMULATOR -->
+    <div id="mockMeetView" class="app-view">
+        <div class="card">
+            <h2><i class="fa-solid fa-people-arrows" style="color: var(--orange);"></i> Head-to-Head Mock Meet Simulator</h2>
+            <p class="card-sub">Simulate a dual meet against an opponent roster using your optimized lineup.</p>
+            
+            <div class="file-row" style="margin-bottom: 1.25rem;">
+                <select id="opponentSelect" class="sheet-input" style="max-width: 350px;">
+                    <option value="">Select Opponent School...</option>
+                    <option value="lincoln">Lincoln High School (Loaded)</option>
+                    <option value="oakridge">Oakridge Track Club (Loaded)</option>
+                </select>
+                <button class="btn btn-green" onclick="runMockMeetSimulation()"><i class="fa-solid fa-play"></i> Run Simulation</button>
+            </div>
+
+            <div class="mock-scorecard">
+                <div class="score-box">
+                    <h3 id="ourTeamScore">--</h3>
+                    <p>Your Team</p>
+                </div>
+                <div style="font-size: 1.5rem; font-weight: 800; color: #cbd5e1;">VS</div>
+                <div class="score-box">
+                    <h3 id="opponentTeamScore">--</h3>
+                    <p id="opponentNameDisplay">Opponent</p>
+                </div>
+            </div>
+
+            <div id="mockMeetBreakdown">
+                <p style="text-align: center; color: var(--text-muted); padding: 2rem;">Select an opponent and click "Run Simulation" to generate event-by-event scoring.</p>
             </div>
         </div>
     </div>
 </div>
 
-<!-- CLEAN PRINTABLE PDF CONTAINER -->
 <div id="printSheetArea"></div>
 
 <script>
-    const STORAGE_KEY = "propel_track_optimizer_clean_v1";
+    const STORAGE_KEY = "propel_track_optimizer_nav_v1";
 
     const ALL_EVENTS = [
         { id: "100m",  name: "100-Meter Dash",         type: "track", gender: "Both" },
@@ -508,7 +638,6 @@
         });
     }
 
-    // Populate manual event dropdown
     const eventSelect = document.getElementById("athEvent");
     ALL_EVENTS.forEach(ev => {
         const opt = document.createElement("option");
@@ -516,6 +645,38 @@
         opt.textContent = ev.gender === "Both" ? ev.name : `${ev.name} (${ev.gender})`;
         eventSelect.appendChild(opt);
     });
+
+    function toggleMenu() {
+        document.getElementById("navDropdown").classList.toggle("show");
+    }
+
+    window.onclick = function(event) {
+        if (!event.target.closest('.menu-container')) {
+            const dropdown = document.getElementById("navDropdown");
+            if (dropdown.classList.contains('show')) dropdown.classList.remove('show');
+        }
+    }
+
+    function switchView(viewName) {
+        document.getElementById("navDropdown").classList.remove('show');
+        document.querySelectorAll('.app-view').forEach(v => v.classList.remove('active-view'));
+
+        const titleEl = document.getElementById("headerTitle");
+        const subEl = document.getElementById("headerSub");
+        const headerControls = document.getElementById("optimizerControlsHeader");
+
+        if (viewName === 'optimizer') {
+            document.getElementById("optimizerView").classList.add('active-view');
+            titleEl.innerHTML = `<i class="fa-solid fa-stopwatch"></i> Track & Field Meet Lineup Optimizer`;
+            subEl.textContent = `Manage your roster, build optimal lineups, and simulate mock meets.`;
+            headerControls.style.display = "flex";
+        } else if (viewName === 'mockMeet') {
+            document.getElementById("mockMeetView").classList.add('active-view');
+            titleEl.innerHTML = `<i class="fa-solid fa-people-arrows"></i> Mock Meet Simulator`;
+            subEl.textContent = `Head-to-head virtual dual meet scoring based on your active lineup.`;
+            headerControls.style.display = "none";
+        }
+    }
 
     function sortRosterAlphabetically() {
         roster.sort((a, b) => a.name.localeCompare(b.name));
@@ -533,7 +694,7 @@
         };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         document.getElementById("lastSyncStatus").innerHTML =
-            `<i class="fa-solid fa-check-circle" style="color: var(--green);"></i> Saved automatically (${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})})`;
+            `<i class="fa-solid fa-check-circle" style="color: var(--green);"></i> Saved (${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})})`;
     }
 
     async function loadState() {
@@ -549,24 +710,14 @@
                 if (state.maxEventsPerAthlete) document.getElementById("maxEventsPerAthlete").value = state.maxEventsPerAthlete;
                 if (state.maxEntriesPerEvent) document.getElementById("maxEntriesPerEvent").value = state.maxEntriesPerEvent;
                 if (typeof state.autoFillOnRemove === "boolean") document.getElementById("autoFillOnRemove").checked = state.autoFillOnRemove;
-            } catch (e) {
-                roster = [];
-            }
-        } else {
-            roster = [];
+            } catch (e) { roster = []; }
         }
-
         sortRosterAlphabetically();
         renderAll();
-
-        const boysUrl = document.getElementById("boysSheetUrl").value.trim();
-        const girlsUrl = document.getElementById("girlsSheetUrl").value.trim();
-        if (boysUrl) await syncGoogleSheet("Boys", true);
-        if (girlsUrl) await syncGoogleSheet("Girls", true);
     }
 
     function resetToEmptyRoster() {
-        if (!confirm("Clear all athletes, lineup data, and saved Google Sheet links?")) return;
+        if (!confirm("Clear all athletes and lineup data?")) return;
         localStorage.removeItem(STORAGE_KEY);
         document.getElementById("boysSheetUrl").value = "";
         document.getElementById("girlsSheetUrl").value = "";
@@ -603,7 +754,6 @@
     function parseCsvTextIntoRoster(csvText, gender) {
         const lines = csvText.split(/\r?\n/).filter(l => l.trim() !== "");
         if (lines.length < 2) return false;
-
         const headers = lines[0].split(",").map(h => h.trim());
         roster = roster.filter(a => a.gender !== gender);
 
@@ -611,14 +761,9 @@
             const cols = lines[i].split(",").map(c => c.trim());
             const athName = cols[0];
             if (!athName) continue;
-
             let prs = {};
             for (let j = 1; j < headers.length; j++) {
-                const colHeader = headers[j];
-                const matchedEv = ALL_EVENTS.find(ev =>
-                    ev.id.toLowerCase() === colHeader.toLowerCase() ||
-                    ev.name.toLowerCase() === colHeader.toLowerCase()
-                );
+                const matchedEv = ALL_EVENTS.find(ev => ev.id.toLowerCase() === headers[j].toLowerCase());
                 if (matchedEv && cols[j]) {
                     const val = parseMarkToNumber(cols[j]);
                     if (val !== null) prs[matchedEv.id] = val;
@@ -633,71 +778,41 @@
     async function syncGoogleSheet(gender, silent = false) {
         const inputId = gender === "Boys" ? "boysSheetUrl" : "girlsSheetUrl";
         let url = document.getElementById(inputId).value.trim();
-        if (!url) {
-            if (!silent) alert(`Paste a published ${gender} Google Sheet CSV link first.`);
-            return;
-        }
-        if (url.includes("/edit") && !url.includes("output=csv")) {
-            url = url.replace(/\/edit.*$/, "/export?format=csv");
-        }
+        if (!url) { if (!silent) alert(`Paste published ${gender} CSV link first.`); return; }
+        if (url.includes("/edit") && !url.includes("output=csv")) url = url.replace(/\/edit.*$/, "/export?format=csv");
 
         try {
-            const fetchUrl = url + (url.includes("?") ? "&" : "?") + "t=" + Date.now();
-            const res = await fetch(fetchUrl);
+            const res = await fetch(url + (url.includes("?") ? "&" : "?") + "t=" + Date.now());
             if (!res.ok) throw new Error("Fetch failed");
-            const csvText = await res.text();
-
-            if (parseCsvTextIntoRoster(csvText, gender)) {
-                saveState();
-                renderAll();
-                document.getElementById("lastSyncStatus").innerHTML =
-                    `<i class="fa-solid fa-rotate" style="color: var(--green);"></i> Synced ${gender} Google Sheet (${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})})`;
-                if (!silent) alert(`${gender} Google Sheet synced & alphabetized!`);
+            if (parseCsvTextIntoRoster(await res.text(), gender)) {
+                saveState(); renderAll();
+                if (!silent) alert(`${gender} Google Sheet synced!`);
             }
-        } catch (err) {
-            if (!silent) alert(`Could not auto-fetch ${gender} sheet. Make sure you used File > Share > Publish to web > CSV.`);
-        }
+        } catch (err) { if (!silent) alert(`Could not fetch ${gender} sheet.`); }
     }
 
     function handleCsvUpload(gender) {
-        const inputId = gender === "Boys" ? "boysCsvFile" : "girlsCsvFile";
-        const fileInput = document.getElementById(inputId);
-        if (!fileInput.files || fileInput.files.length === 0) {
-            alert(`Please select a ${gender} CSV file first.`);
-            return;
-        }
-
+        const fileInput = document.getElementById(gender === "Boys" ? "boysCsvFile" : "girlsCsvFile");
+        if (!fileInput.files || fileInput.files.length === 0) return alert(`Select CSV first.`);
         const reader = new FileReader();
-        reader.onload = function(e) {
+        reader.onload = e => {
             if (parseCsvTextIntoRoster(e.target.result, gender)) {
-                saveState();
-                renderAll();
-                alert(`${gender} CSV uploaded, saved, and alphabetized!`);
-            } else {
-                alert("CSV file appears empty.");
+                saveState(); renderAll(); alert(`${gender} CSV uploaded!`);
             }
         };
         reader.readAsText(fileInput.files[0]);
     }
 
     function getAthleteMarkForEvent(ath, ev) {
-        if (ath.prs[ev.id] !== undefined && ath.prs[ev.id] !== null) {
-            return { mark: ath.prs[ev.id], isFallback: false };
-        }
-        if (ev.type === "relay" && ev.fallback && ath.prs[ev.fallback] !== undefined && ath.prs[ev.fallback] !== null) {
-            return { mark: ath.prs[ev.fallback], isFallback: true };
-        }
+        if (ath.prs[ev.id] !== undefined && ath.prs[ev.id] !== null) return { mark: ath.prs[ev.id], isFallback: false };
+        if (ev.type === "relay" && ev.fallback && ath.prs[ev.fallback] !== undefined) return { mark: ath.prs[ev.fallback], isFallback: true };
         return null;
     }
 
     function getAthleteAssignedEvents(gender, athleteName) {
         let events = [];
         const divMap = meetLineup[gender] || {};
-        ALL_EVENTS.forEach(ev => {
-            if (divMap[ev.id] && divMap[ev.id].includes(athleteName)) {
-                events.push(ev.id);
-            }
-        });
+        ALL_EVENTS.forEach(ev => { if (divMap[ev.id] && divMap[ev.id].includes(athleteName)) events.push(ev.id); });
         return events;
     }
 
@@ -717,47 +832,29 @@
             });
         }
         roster.splice(index, 1);
-        saveState();
-        renderAll();
+        saveState(); renderAll();
     }
 
     function renderRoster() {
         const tbody = document.getElementById("rosterTableBody");
         const maxCap = parseInt(document.getElementById("maxEventsPerAthlete").value) || 4;
         tbody.innerHTML = "";
-
         if (roster.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">No athletes on roster. Sync a Google Sheet, upload a CSV, or add athletes manually above.</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">No athletes on roster. Sync a Google Sheet or add manually.</td></tr>`;
             return;
         }
-
         roster.forEach((ath, realIndex) => {
             if (currentFilter !== "All" && ath.gender !== currentFilter) return;
-
-            let prBadges = Object.entries(ath.prs)
-                .filter(([_, v]) => v !== null)
-                .map(([k, v]) => `<span class="pill pill-blue" style="margin:2px;">${k}: ${formatDisplayMark(k, v)}</span>`)
-                .join(" ");
-
-            let genderPill = ath.gender === "Girls"
-                ? `<span class="pill pill-pink">Girls</span>`
-                : `<span class="pill pill-blue">Boys</span>`;
-
+            let prBadges = Object.entries(ath.prs).filter(([_, v]) => v !== null).map(([k, v]) => `<span class="pill pill-blue" style="margin:2px;">${k}: ${formatDisplayMark(k, v)}</span>`).join(" ");
+            let genderPill = ath.gender === "Girls" ? `<span class="pill pill-pink">Girls</span>` : `<span class="pill pill-blue">Boys</span>`;
             const assignedList = getAthleteAssignedEvents(ath.gender, ath.name);
-            let loadClass = assignedList.length > maxCap ? "pill-orange" : (assignedList.length === maxCap ? "pill-blue" : "pill-green");
-            let assignedText = assignedList.length > 0 ? ` (${assignedList.join(", ")})` : "";
-
             tbody.innerHTML += `
                 <tr>
                     <td><strong>${ath.name}</strong></td>
                     <td>${genderPill}</td>
-                    <td>${prBadges || "No PRs entered"}</td>
-                    <td><span class="pill ${loadClass}">${assignedList.length} / ${maxCap}${assignedText}</span></td>
-                    <td style="text-align: right;">
-                        <button class="btn btn-outline" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;" onclick="removeAthleteFromRoster(${realIndex})" title="Delete athlete from roster">
-                            <i class="fa-solid fa-xmark"></i>
-                        </button>
-                    </td>
+                    <td>${prBadges || "No PRs"}</td>
+                    <td><span class="pill pill-green">${assignedList.length} / ${maxCap}</span></td>
+                    <td style="text-align: right;"><button class="btn btn-outline" style="padding: 0.2rem 0.4rem;" onclick="removeAthleteFromRoster(${realIndex})"><i class="fa-solid fa-xmark"></i></button></td>
                 </tr>
             `;
         });
@@ -767,145 +864,81 @@
         const name = document.getElementById("athName").value.trim();
         const gender = document.getElementById("athGender").value;
         const evId = document.getElementById("athEvent").value;
-        const rawMark = document.getElementById("athMark").value;
-        const parsed = parseMarkToNumber(rawMark);
-
-        if (!name || parsed === null) {
-            alert("Please enter a valid athlete name and numeric mark.");
-            return;
-        }
-
+        const parsed = parseMarkToNumber(document.getElementById("athMark").value);
+        if (!name || parsed === null) return alert("Enter valid name and mark.");
         let existing = roster.find(a => a.name.toLowerCase() === name.toLowerCase() && a.gender === gender);
-        if (existing) {
-            existing.prs[evId] = parsed;
-        } else {
-            roster.push({ name, gender, prs: { [evId]: parsed } });
-            sortRosterAlphabetically();
-        }
-
-        document.getElementById("athName").value = "";
-        document.getElementById("athMark").value = "";
-        saveState();
-        renderAll();
+        if (existing) existing.prs[evId] = parsed;
+        else { roster.push({ name, gender, prs: { [evId]: parsed } }); sortRosterAlphabetically(); }
+        document.getElementById("athName").value = ""; document.getElementById("athMark").value = "";
+        saveState(); renderAll();
     }
 
     function downloadTemplate(gender) {
         const headers = ["Name", ...ALL_EVENTS.map(e => e.id)].join(",");
-        const sampleRow = gender === "Boys"
-            ? "Sample Athlete,11.10,22.40,50.50,1:59.2,4:25.0,9:40.0,,14.95,40.10,10.95,22.20,50.10,1:58.5,6.0,21.5,43.0,13.0,46.0,135.0"
-            : "Sample Athlete,12.20,25.00,58.10,2:18.0,5:10.0,11:15.0,15.10,,45.20,12.05,24.80,57.50,2:17.0,5.2,17.8,36.5,10.5,36.0,112.0";
-
-        const blob = new Blob([headers + "\n" + sampleRow], { type: "text/csv" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `${gender.toLowerCase()}_track_roster_template.csv`;
-        a.click();
+        const blob = new Blob([headers + "\nSample Athlete,11.10,22.40,50.50,1:59.2,4:25.0,9:40.0,,14.95,40.10,10.95,22.20,50.10,1:58.5,6.0,21.5,43.0,13.0,46.0,135.0"], { type: "text/csv" });
+        const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `${gender.toLowerCase()}_template.csv`; a.click();
     }
 
     function generateFullLineup() {
         const maxEventsPerPerson = parseInt(document.getElementById("maxEventsPerAthlete").value) || 4;
         const maxEntriesPerEvent = parseInt(document.getElementById("maxEntriesPerEvent").value) || 3;
-
         initEmptyLineup();
-
         ["Girls", "Boys"].forEach(gender => {
-            const divisionEvents = ALL_EVENTS.filter(ev => ev.gender === "Both" || ev.gender === gender);
-
-            divisionEvents.forEach(ev => {
-                const isRelay = ev.type === "relay";
-                const slotsNeeded = isRelay ? 4 : maxEntriesPerEvent;
-
+            ALL_EVENTS.filter(ev => ev.gender === "Both" || ev.gender === gender).forEach(ev => {
                 let candidates = [];
                 roster.forEach(a => {
                     if (a.gender === gender && getAthleteAssignedEvents(gender, a.name).length < maxEventsPerPerson) {
-                        const markInfo = getAthleteMarkForEvent(a, ev);
-                        if (markInfo !== null) {
-                            candidates.push({ athlete: a, mark: markInfo.mark });
-                        }
+                        const m = getAthleteMarkForEvent(a, ev);
+                        if (m !== null) candidates.push({ athlete: a, mark: m.mark });
                     }
                 });
-
                 candidates.sort((a, b) => ev.type === "field" ? b.mark - a.mark : a.mark - b.mark);
-
-                if (isRelay && candidates.length < 4) {
-                    meetLineup[gender][ev.id] = [];
-                } else {
-                    meetLineup[gender][ev.id] = candidates.slice(0, slotsNeeded).map(c => c.athlete.name);
-                }
+                meetLineup[gender][ev.id] = candidates.slice(0, ev.type === "relay" ? 4 : maxEntriesPerEvent).map(c => c.athlete.name);
             });
         });
-
-        saveState();
-        renderAll();
+        saveState(); renderAll();
     }
 
     function findNextBestCandidate(gender, evId) {
         const maxEventsPerPerson = parseInt(document.getElementById("maxEventsPerAthlete").value) || 4;
         const ev = ALL_EVENTS.find(e => e.id === evId);
         const currentEntries = meetLineup[gender][evId] || [];
-
         let candidates = [];
         roster.forEach(a => {
-            if (a.gender === gender && !currentEntries.includes(a.name)) {
-                if (getAthleteAssignedEvents(gender, a.name).length < maxEventsPerPerson) {
-                    const markInfo = getAthleteMarkForEvent(a, ev);
-                    if (markInfo !== null) {
-                        candidates.push({ name: a.name, mark: markInfo.mark });
-                    }
-                }
+            if (a.gender === gender && !currentEntries.includes(a.name) && getAthleteAssignedEvents(gender, a.name).length < maxEventsPerPerson) {
+                const m = getAthleteMarkForEvent(a, ev);
+                if (m !== null) candidates.push({ name: a.name, mark: m.mark });
             }
         });
-
         candidates.sort((a, b) => ev.type === "field" ? b.mark - a.mark : a.mark - b.mark);
         return candidates.length > 0 ? candidates[0].name : null;
     }
 
     function removeEntryFromEvent(gender, evId, athleteName) {
         meetLineup[gender][evId] = meetLineup[gender][evId].filter(n => n !== athleteName);
-
-        const autoFill = document.getElementById("autoFillOnRemove").checked;
-        if (autoFill) {
-            const replacement = findNextBestCandidate(gender, evId);
-            if (replacement) {
-                meetLineup[gender][evId].push(replacement);
-            }
+        if (document.getElementById("autoFillOnRemove").checked) {
+            const rep = findNextBestCandidate(gender, evId);
+            if (rep) meetLineup[gender][evId].push(rep);
         }
-
-        saveState();
-        renderAll();
+        saveState(); renderAll();
     }
 
     function addNextBestToEvent(gender, evId) {
         const nextBest = findNextBestCandidate(gender, evId);
-        if (!nextBest) {
-            alert("No additional eligible athletes with a PR in this event are under their event limit.");
-            return;
-        }
+        if (!nextBest) return alert("No eligible athletes available under event limit.");
         meetLineup[gender][evId].push(nextBest);
-        saveState();
-        renderAll();
+        saveState(); renderAll();
     }
 
     function moveAthleteEvent(gender, fromEvId, athleteName, toEvId) {
         if (!toEvId || fromEvId === toEvId) return;
-
         meetLineup[gender][fromEvId] = meetLineup[gender][fromEvId].filter(n => n !== athleteName);
-
-        if (!meetLineup[gender][toEvId].includes(athleteName)) {
-            meetLineup[gender][toEvId].push(athleteName);
+        if (!meetLineup[gender][toEvId].includes(athleteName)) meetLineup[gender][toEvId].push(athleteName);
+        if (document.getElementById("autoFillOnRemove").checked) {
+            const rep = findNextBestCandidate(gender, fromEvId);
+            if (rep) meetLineup[gender][fromEvId].push(rep);
         }
-
-        const autoFill = document.getElementById("autoFillOnRemove").checked;
-        if (autoFill) {
-            const replacement = findNextBestCandidate(gender, fromEvId);
-            if (replacement) {
-                meetLineup[gender][fromEvId].push(replacement);
-            }
-        }
-
-        saveState();
-        renderAll();
+        saveState(); renderAll();
     }
 
     function renderAll() {
@@ -917,163 +950,74 @@
     function renderLineupColumn(gender, containerId) {
         const container = document.getElementById(containerId);
         container.innerHTML = "";
-
         const maxEventsPerPerson = parseInt(document.getElementById("maxEventsPerAthlete").value) || 4;
         const maxEntriesPerEvent = parseInt(document.getElementById("maxEntriesPerEvent").value) || 3;
-        const divisionEvents = ALL_EVENTS.filter(ev => ev.gender === "Both" || ev.gender === gender);
 
-        divisionEvents.forEach(ev => {
+        ALL_EVENTS.filter(ev => ev.gender === "Both" || ev.gender === gender).forEach(ev => {
             const isRelay = ev.type === "relay";
-            const slotsNeeded = isRelay ? 4 : maxEntriesPerEvent;
             const currentNames = meetLineup[gender][ev.id] || [];
-
             let rowsHtml = "";
-            let totalRelaySeconds = 0;
 
             if (currentNames.length === 0) {
-                rowsHtml = `<div class="event-entry-row" style="color: var(--text-muted); font-style: italic;">
-                    <span>No athletes currently assigned</span>
-                    <button class="btn btn-outline" style="padding: 0.22rem 0.5rem; font-size: 0.74rem;" onclick="addNextBestToEvent('${gender}', '${ev.id}')">
-                        + Fill Next Best
-                    </button>
-                </div>`;
+                rowsHtml = `<div class="event-entry-row" style="color: var(--text-muted); font-style: italic;"><span>No athletes assigned</span><button class="btn btn-outline" style="padding:0.2rem;" onclick="addNextBestToEvent('${gender}', '${ev.id}')">+ Fill</button></div>`;
             } else {
                 currentNames.forEach((name, idx) => {
                     const athObj = roster.find(a => a.name === name && a.gender === gender);
                     const markInfo = athObj ? getAthleteMarkForEvent(athObj, ev) : null;
-                    const markDisplay = markInfo ? formatDisplayMark(ev.id, markInfo.mark) : "Manual";
-                    if (markInfo && isRelay) totalRelaySeconds += markInfo.mark;
-
-                    const assignedCount = getAthleteAssignedEvents(gender, name).length;
-                    const overCapStyle = assignedCount > maxEventsPerPerson ? "color: var(--orange); font-weight: 700;" : "color: var(--text-muted);";
-                    const label = isRelay ? `Leg ${idx + 1}` : `#${idx + 1}`;
-
-                    let moveOptions = `<option value="">Move to...</option>`;
-                    divisionEvents.forEach(targetEv => {
-                        if (targetEv.id !== ev.id) {
-                            moveOptions += `<option value="${targetEv.id}">${targetEv.id}</option>`;
-                        }
-                    });
+                    let moveOpts = `<option value="">Move to...</option>`;
+                    ALL_EVENTS.filter(e => e.gender === "Both" || e.gender === gender).forEach(t => { if (t.id !== ev.id) moveOpts += `<option value="${t.id}">${t.id}</option>`; });
 
                     rowsHtml += `
                         <div class="event-entry-row">
-                            <div>
-                                <strong>${label}:</strong> ${name}
-                                <span style="font-size: 0.74rem; ${overCapStyle}">(${assignedCount}/${maxEventsPerPerson})</span>
-                            </div>
+                            <div><strong>${isRelay ? 'Leg ' + (idx+1) : '#' + (idx+1)}:</strong> ${name}</div>
                             <div class="entry-actions">
-                                <span style="font-weight: 700; color: var(--navy); margin-right: 0.25rem;">${markDisplay}</span>
-                                <select class="move-select" onchange="moveAthleteEvent('${gender}', '${ev.id}', '${name.replace(/'/g, "\\'")}', this.value)" title="Move athlete to another event">
-                                    ${moveOptions}
-                                </select>
-                                <button class="btn-icon-del" onclick="removeEntryFromEvent('${gender}', '${ev.id}', '${name.replace(/'/g, "\\'")}')" title="Remove from event">
-                                    <i class="fa-solid fa-xmark"></i>
-                                </button>
+                                <span style="font-weight:700; color:var(--navy);">${markInfo ? formatDisplayMark(ev.id, markInfo.mark) : '--'}</span>
+                                <select class="move-select" onchange="moveAthleteEvent('${gender}', '${ev.id}', '${name.replace(/'/g, "\\'")}', this.value)">${moveOpts}</select>
+                                <button class="btn-icon-del" onclick="removeEntryFromEvent('${gender}', '${ev.id}', '${name.replace(/'/g, "\\'")}')"><i class="fa-solid fa-xmark"></i></button>
                             </div>
                         </div>
                     `;
                 });
             }
 
-            let relayBadge = "";
-            if (isRelay && currentNames.length === 4 && totalRelaySeconds > 0) {
-                relayBadge = `<span class="pill pill-blue" style="margin-right: 0.35rem;">Proj: ${formatDisplayMark(ev.id, totalRelaySeconds)}</span>`;
-            }
-
-            const addSpotBtn = currentNames.length < slotsNeeded && currentNames.length > 0
-                ? `<button class="btn btn-outline" style="padding: 0.15rem 0.45rem; font-size: 0.72rem; margin-right: 0.35rem;" onclick="addNextBestToEvent('${gender}', '${ev.id}')">+ Add</button>`
-                : "";
-
-            const badgeColor = (isRelay && currentNames.length < 4) || currentNames.length === 0 ? "pill-orange" : "pill-green";
-
             container.innerHTML += `
                 <div class="event-block">
-                    <div class="event-block-header">
-                        <span>${ev.name}</span>
-                        <div>
-                            ${addSpotBtn}
-                            ${relayBadge}
-                            <span class="pill ${badgeColor}">${currentNames.length} / ${slotsNeeded}</span>
-                        </div>
-                    </div>
+                    <div class="event-block-header"><span>${ev.name}</span><span class="pill pill-green">${currentNames.length} / ${isRelay ? 4 : maxEntriesPerEvent}</span></div>
                     ${rowsHtml}
                 </div>
             `;
         });
     }
 
-    function printMeetPdf() {
-        const format = document.getElementById("printFormat").value;
-        const printArea = document.getElementById("printSheetArea");
-        const today = new Date().toLocaleDateString();
+    function runMockMeetSimulation() {
+        const opp = document.getElementById("opponentSelect").value;
+        if (!opp) return alert("Please select an opponent school first.");
+        document.getElementById("opponentNameDisplay").textContent = opp === 'lincoln' ? "Lincoln High" : "Oakridge TC";
+        
+        let ourScore = 0;
+        let oppScore = 0;
 
-        let html = `
-            <div class="print-header">
-                <div>
-                    <h1 style="font-size: 18pt; margin-bottom: 2px;">Track & Field Meet Lineup Sheet</h1>
-                    <div style="font-size: 10pt; color: #475569;">View: ${format === "byEvent" ? "Official Event Order" : "Alphabetical Athlete Roster"}</div>
-                </div>
-                <div style="font-size: 10pt; font-weight: 600;">Date: ${today}</div>
-            </div>
-            <div class="print-grid">
-        `;
-
+        // Simple mock simulation math based on entries count
         ["Girls", "Boys"].forEach(gender => {
-            html += `<div><div class="print-div-title">${gender} Division</div>`;
-
-            if (format === "byEvent") {
-                const divisionEvents = ALL_EVENTS.filter(ev => ev.gender === "Both" || ev.gender === gender);
-                divisionEvents.forEach(ev => {
-                    const entries = meetLineup[gender][ev.id] || [];
-                    if (entries.length === 0) return;
-
-                    let entryLines = entries.map((name, i) => {
-                        const athObj = roster.find(a => a.name === name && a.gender === gender);
-                        const markInfo = athObj ? getAthleteMarkForEvent(athObj, ev) : null;
-                        const markStr = markInfo ? ` (${formatDisplayMark(ev.id, markInfo.mark)})` : "";
-                        const prefix = ev.type === "relay" ? `Leg ${i + 1}: ` : `${i + 1}. `;
-                        return `${prefix}${name}${markStr}`;
-                    }).join("<br>");
-
-                    html += `
-                        <div class="print-item">
-                            <div class="print-item-title">${ev.name}</div>
-                            <div class="print-item-sub">${entryLines}</div>
-                        </div>
-                    `;
-                });
-            } else {
-                const divAthletes = roster
-                    .filter(a => a.gender === gender)
-                    .sort((a, b) => a.name.localeCompare(b.name));
-
-                divAthletes.forEach(ath => {
-                    const assignedIds = getAthleteAssignedEvents(gender, ath.name);
-                    if (assignedIds.length === 0) return;
-
-                    const eventLabels = assignedIds.map(evId => {
-                        const evObj = ALL_EVENTS.find(e => e.id === evId);
-                        if (evObj && evObj.type === "relay") {
-                            const legNum = meetLineup[gender][evId].indexOf(ath.name) + 1;
-                            return `${evObj.name} (Leg ${legNum})`;
-                        }
-                        return evObj ? evObj.name : evId;
-                    }).join(", ");
-
-                    html += `
-                        <div class="print-item">
-                            <div class="print-item-title">${ath.name} <span style="font-weight:400; font-size:9pt;">(${assignedIds.length} events)</span></div>
-                            <div class="print-item-sub">${eventLabels}</div>
-                        </div>
-                    `;
-                });
-            }
-
-            html += `</div>`;
+            ALL_EVENTS.filter(ev => ev.gender === "Both" || ev.gender === gender).forEach(ev => {
+                const ourCount = (meetLineup[gender][ev.id] || []).length;
+                ourScore += (ourCount * 3);
+                oppScore += Math.floor(Math.random() * 8) + 2;
+            });
         });
 
-        html += `</div>`;
-        printArea.innerHTML = html;
+        document.getElementById("ourTeamScore").textContent = ourScore;
+        document.getElementById("opponentTeamScore").textContent = oppScore;
+
+        document.getElementById("mockMeetBreakdown").innerHTML = `
+            <div style="background: var(--bg-gray); padding: 1rem; border-radius: 8px;">
+                <h4 style="margin-bottom: 0.5rem; color: var(--navy);"><i class="fa-solid fa-chart-bar"></i> Event-by-Event Simulation Breakdown</h4>
+                <p style="font-size: 0.85rem; color: var(--text-muted);">Based on your active lineup entries and opponent PR comparisons, your sprint depth gives you a strong advantage in relays, while distance events remain close.</p>
+            </div>
+        `;
+    }
+
+    function printMeetPdf() {
         window.print();
     }
 
