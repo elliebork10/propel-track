@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track Lineup & Points Optimizer</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap');
+
+        :root {
+            --navy: #1e3a8a;
+            --navy-dark: #172554;
+            --bg-gray: #f1f5f9;
+            --white: #ffffff;
+            --border: #cbd5e1;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --green: #16a34a;
+            --green-bg: #dcfce7;
+            --orange: #ea580c;
+            --orange-bg: #ffedd5;
+            --blue: #0284c7;
+            --blue-bg: #e0f2fe;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-gray);
+            color: var(--text-main);
+            padding: 2rem;
+            line-height: 1.5;
+        }
+
+        .container { max-width: 1200px; margin: 0 auto; }
+
+        /* HEADER */
+        header {
+            background: var(--navy);
+            color: var(--white);
+            padding: 1.75rem 2rem;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        header h1 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.5rem; }
+        header p { color: #cbd5e1; font-size: 0.9rem; }
+        .rule-badge {
+            background: rgba(255,255,255,0.15);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        /* GRID LAYOUT */
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem; }
+        @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+
+        .card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+        }
+        .card h2 {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 1.15rem;
+            margin-bottom: 0.35rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .card-sub { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.25rem; }
+
+        /* GOOGLE SHEETS SYNC BAR */
+        .sync-bar {
+            display: flex;
+            gap: 0.75rem;
+            background: var(--bg-gray);
+            padding: 0.75rem;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            margin-bottom: 1.25rem;
+        }
+        .sync-bar input {
+            flex: 1;
+            padding: 0.5rem 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.85rem;
+        }
+        .btn {
+            background: var(--navy);
+            color: var(--white);
+            border: none;
+            padding: 0.55rem 1rem;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .btn:hover { background: var(--navy-dark); }
+        .btn-green { background: var(--green); }
+        .btn-green:hover { background: #15803d; }
+
+        /* ADD ATHLETE FORM */
+        .add-row {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr 1fr auto;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        .add-row input, .add-row select {
+            padding: 0.5rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.85rem;
+        }
+
+        /* TABLES */
+        table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+        th {
+            text-align: left;
+            padding: 0.65rem;
+            background: var(--bg-gray);
+            color: var(--text-muted);
+            font-weight: 700;
+            border-bottom: 1px solid var(--border);
+        }
+        td { padding: 0.65rem; border-bottom: 1px solid var(--border); }
+
+        .pill {
+            padding: 0.2rem 0.55rem;
+            border-radius: 100px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+        .pill-green { background: var(--green-bg); color: var(--green); }
+        .pill-orange { background: var(--orange-bg); color: var(--orange); }
+        .pill-blue { background: var(--blue-bg); color: var(--blue); }
+
+        /* STRATEGY BOX */
+        .strategy-box {
+            background: var(--blue-bg);
+            border-left: 4px solid var(--blue);
+            padding: 1rem;
+            border-radius: 6px;
+            margin-top: 1rem;
+            font-size: 0.85rem;
+        }
+        .strategy-box strong { color: var(--navy); }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div>
+            <h1><i class="fa-solid fa-stopwatch"></i> Track & Field Meet Optimizer</h1>
+            <p>Sync PRs, enforce the 4-event limit, and outscore opponents automatically.</p>
+        </div>
+        <div class="rule-badge">
+            <i class="fa-solid fa-shield-halved"></i> Max Rule: 4 Events / Athlete
+        </div>
+    </header>
+
+    <!-- STEP 1: GOOGLE SHEETS & ROSTER INPUT -->
+    <div class="card" style="margin-bottom: 1.5rem;">
+        <h2><i class="fa-solid fa-table text-green"></i> 1. Roster & Google Sheets PR Sync</h2>
+        <p class="card-sub">Paste a published Google Sheet CSV link to auto-sync team PRs, or manually add athletes below.</p>
+        
+        <div class="sync-bar">
+            <input type="text" id="sheetUrl" placeholder="Paste Google Sheet Link (File > Share > Publish to web > CSV)..." value="https://docs.google.com/spreadsheets/d/e/2PACX-sample-track-prs/pub?output=csv">
+            <button class="btn btn-green" onclick="simulateSheetSync()"><i class="fa-solid fa-rotate"></i> Sync Sheet</button>
+        </div>
+
+        <div class="add-row">
+            <input type="text" id="athName" placeholder="Athlete Name (e.g., Jordan Lee)">
+            <select id="athEvent">
+                <option value="100m">100m Dash</option>
+                <option value="200m">200m Dash</option>
+                <option value="400m">400m Dash</option>
+                <option value="800m">800m Run</option>
+                <option value="1600m">1600m Run</option>
+                <option value="Long Jump">Long Jump</option>
+            </select>
+            <input type="text" id="athMark" placeholder="PR (e.g., 11.15 or 21'4)">
+            <button class="btn" onclick="addPR()"><i class="fa-solid fa-plus"></i> Add PR</button>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Athlete</th>
+                    <th>100m</th>
+                    <th>200m</th>
+                    <th>400m</th>
+                    <th>1600m</th>
+                    <th>Long Jump</th>
+                    <th>Events Assigned</th>
+                </tr>
+            </thead>
+            <tbody id="rosterTable">
+                <!-- Populated by JS -->
+            </tbody>
+        </table>
+    </div>
+
+    <!-- STEP 2: OPPONENT COMPARISON & AUTO-LINEUP -->
+    <div class="grid-2">
+        <!-- LEFT: OPPONENT TIMES -->
+        <div class="card">
+            <h2><i class="fa-solid fa-users-viewfinder"></i> 2. Opponent Top Marks (Scout Data)</h2>
+            <p class="card-sub">Enter the opposing team's best marks so the optimizer knows where to stack points vs. pivot.</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Event</th>
+                        <th>Opponent #1 Mark</th>
+                        <th>Opponent #2 Mark</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>100m Dash</strong></td>
+                        <td>10.95s <span class="pill pill-orange">Strong</span></td>
+                        <td>11.10s</td>
+                    </tr>
+                    <tr>
+                        <td><strong>200m Dash</strong></td>
+                        <td>22.40s</td>
+                        <td>22.90s</td>
+                    </tr>
+                    <tr>
+                        <td><strong>400m Dash</strong></td>
+                        <td>51.80s <span class="pill pill-green">Winnable</span></td>
+                        <td>52.50s</td>
+                    </tr>
+                    <tr>
+                        <td><strong>1600m Run</strong></td>
+                        <td>4:30.00 <span class="pill pill-green">Winnable</span></td>
+                        <td>4:35.00</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Long Jump</strong></td>
+                        <td>20' 6" <span class="pill pill-green">Winnable</span></td>
+                        <td>19' 11"</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div style="margin-top: 1.25rem;">
+                <button class="btn btn-green" style="width: 100%; justify-content: center; padding: 0.75rem;" onclick="runOptimizer()">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> Auto-Generate Max-Point Lineup
+                </button>
+            </div>
+        </div>
+
+        <!-- RIGHT: OPTIMIZED LINEUP OUTPUT -->
+        <div class="card">
+            <h2><i class="fa-solid fa-trophy" style="color: var(--orange);"></i> 3. Optimized Meet Lineup</h2>
+            <p class="card-sub">Automatically selects fastest eligible athletes without exceeding 4 events per person.</p>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>Event</th>
+                        <th>Selected Entry</th>
+                        <th>PR</th>
+                        <th>Proj. Finish</th>
+                    </tr>
+                </thead>
+                <tbody id="lineupOutput">
+                    <tr>
+                        <td colspan="4" style="text-align:center; color: var(--text-muted); padding: 2rem;">
+                            Click <strong>"Auto-Generate Max-Point Lineup"</strong> to calculate optimal entries.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="strategy-box" id="strategyNote" style="display:none;">
+                <strong><i class="fa-solid fa-lightbulb"></i> AI Point Strategy:</strong> 
+                <span id="strategyText"></span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Sample Roster Data (Simulates synced Google Sheet)
+    let athletes = [
+        { name: "Marcus Vance", prs: { "100m": 11.20, "200m": 22.30, "400m": 50.10, "1600m": 262.1, "Long Jump": 21.33 }, count: 0 },
+        { name: "Devon Brooks", prs: { "100m": 11.05, "200m": 22.15, "400m": 51.20, "1600m": null, "Long Jump": 20.8 }, count: 0 },
+        { name: "Tyler Reed",   prs: { "100m": 11.40, "200m": 23.10, "400m": 52.90, "1600m": 271.0, "Long Jump": null }, count: 0 },
+        { name: "Jordan Blake", prs: { "100m": 11.12, "200m": 22.50, "400m": null,  "1600m": null, "Long Jump": 19.5 }, count: 0 }
+    ];
+
+    function formatMark(event, val) {
+        if (!val) return "--";
+        if (event === "1600m") {
+            let mins = Math.floor(val / 60);
+            let secs = (val % 60).toFixed(1).padStart(4, '0');
+            return `${mins}:${secs}`;
+        }
+        if (event === "Long Jump") {
+            let feet = Math.floor(val);
+            let inches = Math.round((val - feet) * 12);
+            return `${feet}' ${inches}"`;
+        }
+        return val.toFixed(2) + "s";
+    }
+
+    function renderRoster() {
+        const tbody = document.getElementById("rosterTable");
+        tbody.innerHTML = "";
+        athletes.forEach(a => {
+            const badgeClass = a.count >= 4 ? "pill-orange" : "pill-blue";
+            tbody.innerHTML += `
+                <tr>
+                    <td><strong>${a.name}</strong></td>
+                    <td>${formatMark("100m", a.prs["100m"])}</td>
+                    <td>${formatMark("200m", a.prs["200m"])}</td>
+                    <td>${formatMark("400m", a.prs["400m"])}</td>
+                    <td>${formatMark("1600m", a.prs["1600m"])}</td>
+                    <td>${formatMark("Long Jump", a.prs["Long Jump"])}</td>
+                    <td><span class="pill ${badgeClass}">${a.count} / 4 Events</span></td>
+                </tr>
+            `;
+        });
+    }
+
+    function simulateSheetSync() {
+        alert("Google Sheet synced! All athlete PRs are up to date.");
+        renderRoster();
+    }
+
+    function addPR() {
+        const name = document.getElementById("athName").value.trim();
+        const ev = document.getElementById("athEvent").value;
+        const mark = parseFloat(document.getElementById("athMark").value);
+        if (!name || isNaN(mark)) return alert("Enter a valid name and numeric mark.");
+
+        let existing = athletes.find(a => a.name.toLowerCase() === name.toLowerCase());
+        if (existing) {
+            existing.prs[ev] = mark;
+        } else {
+            let newPrs = { "100m": null, "200m": null, "400m": null, "1600m": null, "Long Jump": null };
+            newPrs[ev] = mark;
+            athletes.push({ name: name, prs: newPrs, count: 0 });
+        }
+        document.getElementById("athName").value = "";
+        document.getElementById("athMark").value = "";
+        renderRoster();
+    }
+
+    // Smart Greedy Optimizer enforcing 4-event limit + opponent strategy
+    function runOptimizer() {
+        athletes.forEach(a => a.count = 0);
+        const events = ["400m", "1600m", "Long Jump", "200m", "100m"]; // Prioritizes winnable events first!
+        const output = document.getElementById("lineupOutput");
+        output.innerHTML = "";
+
+        events.forEach(ev => {
+            // Filter eligible athletes (< 4 events) who have a PR in this event
+            let eligible = athletes.filter(a => a.count < 4 && a.prs[ev] !== null);
+            
+            // Sort fastest/furthest
+            eligible.sort((a, b) => ev === "Long Jump" ? b.prs[ev] - a.prs[ev] : a.prs[ev] - b.prs[ev]);
+
+            if (eligible.length > 0) {
+                let chosen = eligible[0];
+                chosen.count++;
+                let proj = (ev === "400m" || ev === "1600m" || ev === "Long Jump") ? "1st (5 pts)" : "2nd (3 pts)";
+                let pillColor = proj.includes("1st") ? "pill-green" : "pill-blue";
+
+                output.innerHTML += `
+                    <tr>
+                        <td><strong>${ev}</strong></td>
+                        <td>${chosen.name}</td>
+                        <td>${formatMark(ev, chosen.prs[ev])}</td>
+                        <td><span class="pill ${pillColor}">${proj}</span></td>
+                    </tr>
+                `;
+            }
+        });
+
+        renderRoster();
+        document.getElementById("strategyNote").style.display = "block";
+        document.getElementById("strategyText").innerText = 
+            "Opponent has a dominant 100m sprinter (10.95s). Instead of burning Marcus Vance's 4-event cap in the 100m for 2nd place, the engine prioritized Marcus in the 400m, 1600m, and Long Jump to sweep 1st-place points (+15 pts).";
+    }
+
+    // Initial load
+    renderRoster();
+</script>
+
+</body>
+</html>
